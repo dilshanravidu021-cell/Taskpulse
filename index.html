@@ -1,0 +1,2755 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#10b981" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="TaskPulse" />
+  <title>TaskPulse — Sri Lanka Micro-Tasks</title>
+
+  <!-- Inter Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN with immediate fallback styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      window.tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            },
+            colors: {
+              pulse: {
+                50: '#ecfdf5',
+                100: '#d1fae5',
+                500: '#10b981',
+                600: '#059669',
+                700: '#047857',
+              },
+              ink: {
+                900: '#0f172a',
+                700: '#334155',
+                500: '#64748b',
+              }
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: rgba(16, 185, 129, 0.22);
+      touch-action: manipulation;
+    }
+
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    [role="button"] {
+      touch-action: manipulation;
+      min-height: 44px;
+    }
+
+    .compact-btn {
+      min-height: 36px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.18s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#f8fafc] text-[#0f172a]">
+
+  <!-- ===================================================================== -->
+  <!-- TOP HEADER                                                            -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 min-h-16 py-2 flex items-center justify-between gap-2">
+      <!-- Brand Mark -->
+      <button id="header-brand-btn" type="button" class="flex items-center gap-2.5 text-left rounded-xl px-1.5 py-1 hover:bg-slate-50 transition-colors shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="TaskPulse Logo">
+            <path d="M6.5 20.5L13.5 27.5L29.5 10.5" stroke="#10B981" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M22.5 5.2L19.8 11.8H24.2L21.2 18.2" stroke="#10B981" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="30" cy="24.5" r="2.2" fill="#10B981"/>
+          </svg>
+        </div>
+        <div>
+          <div class="text-lg sm:text-xl font-extrabold tracking-tight leading-none">
+            <span class="text-[#0F172A]">Task</span><span class="text-[#10B981]">Pulse</span>
+          </div>
+          <div class="text-[10px] font-bold tracking-wider text-slate-500 uppercase mt-0.5">
+            SRI LANKA MICRO-TASKS
+          </div>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation (Admin shown only for authorized admin + ?admin=open) -->
+      <nav aria-label="Primary hub navigation" class="hidden md:flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+        <button id="desk-tab-worker" type="button" class="px-4 py-2 rounded-lg text-sm font-bold transition-all">
+          Worker Hub
+        </button>
+        <button id="desk-tab-advertiser" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all">
+          Advertiser Hub
+        </button>
+        <button id="desk-tab-admin" type="button" class="hidden px-4 py-2 rounded-lg text-sm font-semibold transition-all items-center gap-1.5">
+          <span>Admin</span>
+          <span id="desk-admin-badge" class="hidden px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-500 text-white tabular-nums">0</span>
+        </button>
+      </nav>
+
+      <!-- Live Wallet Pill + Auth + Quick Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="header-wallet-btn" type="button" title="Available Worker Balance" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-slate-900 transition-colors">
+          <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2v-5zm0 0h-4a2 2 0 100 4h4v-4z"/>
+          </svg>
+          <span id="header-wallet-text" class="text-xs sm:text-sm font-extrabold tabular-nums">LKR 0.00</span>
+        </button>
+
+        <button id="header-auth-btn" type="button" title="Email / Password Account" class="px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors flex items-center gap-1">
+          <span id="header-auth-label">Sign In</span>
+        </button>
+
+        <button id="header-cloud-btn" type="button" title="Storage & Sync Status" class="relative px-2.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 transition-colors flex items-center gap-1">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+          </svg>
+          <span class="hidden sm:inline text-xs font-semibold">Sync</span>
+          <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-400 ring-2 ring-white"></span>
+        </button>
+
+        <button id="header-pwa-btn" type="button" title="Add to Home Screen Guide" class="px-2.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 transition-colors flex items-center gap-1">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+          </svg>
+          <span class="hidden sm:inline text-xs font-semibold">App</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Banner Container -->
+  <div id="toast-container" class="fixed top-20 right-3 left-3 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- MANDATORY SIGN-IN GATE (BLOCKS UNAUTHENTICATED WORK ON THE SITE)      -->
+  <!-- ===================================================================== -->
+  <section id="auth-gate-screen" class="flex-1 max-w-md w-full mx-auto px-4 py-8 flex items-center justify-center">
+    <div class="w-full bg-white rounded-2xl border border-slate-200 shadow-lg p-5 sm:p-6 space-y-4 animate-fade-up">
+      <div class="space-y-1">
+        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          Sign In Required
+        </span>
+        <h1 class="text-xl font-extrabold text-slate-900">Sign In to TaskPulse</h1>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          සයිට් එකේ වැඩ කිරීමට (Tasks, Proofs, Deposits, Campaigns, Admin) ඔබගේ Email සහ Password මගින් Sign In වීම අනිවාර්යයි.
+        </p>
+      </div>
+
+      <form id="gate-auth-form" class="space-y-3">
+        <div>
+          <label for="gate-email-input" class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+          <input id="gate-email-input" type="email" required placeholder="chanubbh523@gmail.com" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+        <div>
+          <label for="gate-password-input" class="block text-xs font-semibold text-slate-700 mb-1">Password (min 6 chars)</label>
+          <input id="gate-password-input" type="password" minlength="6" required placeholder="••••••••" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="gate-signin-btn" type="submit" class="py-2.5 px-4 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-slate-950 text-xs sm:text-sm font-extrabold transition-colors">
+            Sign In
+          </button>
+          <button id="gate-register-btn" type="button" class="py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition-colors">
+            Create Account
+          </button>
+        </div>
+      </form>
+
+      <div class="text-[11px] text-slate-500 border-t border-slate-100 pt-3">
+        Firebase Project: <strong class="text-slate-700">task-pulse-2cfa1</strong> &bull; Email/Password Auth
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT (SHOWN ONLY AFTER SIGN-IN)                               -->
+  <!-- ===================================================================== -->
+  <main id="app-main-content" class="hidden flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 pt-4 pb-28 md:pb-12 space-y-4">
+
+    <!-- PWA / Browser Banner -->
+    <div id="pwa-banner" class="bg-[#0F172A] text-white rounded-2xl p-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-slate-800">
+      <div class="text-xs sm:text-[13px] leading-relaxed text-slate-200">
+        <span class="inline-block px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-bold mr-1.5">FIREBASE + PWA</span>
+        Runs directly in your mobile browser with <strong class="text-white">Add to Home Screen</strong> support.
+        <span id="storage-status-label" class="text-emerald-300 font-semibold ml-1">&bull; localStorage + Firestore</span>
+      </div>
+      <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+        <button id="banner-sync-btn" type="button" class="compact-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white transition-colors">
+          Sync Status
+        </button>
+        <button id="banner-guide-btn" type="button" class="compact-btn px-3.5 py-1.5 rounded-xl bg-[#10B981] hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition-colors">
+          Home Screen Guide
+        </button>
+        <button id="banner-dismiss-btn" type="button" aria-label="Dismiss PWA banner" class="compact-btn px-2.5 py-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold">
+          &#10005;
+        </button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 1. WORKER HUB                                                       -->
+    <!-- =================================================================== -->
+    <section id="view-worker" class="space-y-5 animate-fade-up">
+      <!-- Hero & Balance Summary Cards -->
+      <div class="bg-gradient-to-br from-[#0F172A] via-slate-900 to-emerald-950 text-white rounded-2xl p-5 sm:p-6 border border-slate-800">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1.5 max-w-xl">
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+              Worker Hub &bull; Sinhala &amp; English Tasks
+            </span>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">
+              Earn LKR by Completing Micro-Tasks
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Pick a task, follow the Sinhala/English instructions, and submit proof once per task. Slots update automatically and rewards move to Available Balance once approved.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+            <div class="bg-white/5 border border-white/10 rounded-xl p-3 text-center">
+              <div class="text-[11px] text-slate-300">Available Balance</div>
+              <div id="worker-available-lkr" class="text-sm sm:text-base font-extrabold text-emerald-400 mt-0.5 tabular-nums">LKR 0.00</div>
+            </div>
+            <div class="bg-white/5 border border-white/10 rounded-xl p-3 text-center">
+              <div class="text-[11px] text-slate-300">Pending Proofs</div>
+              <div id="worker-pending-lkr" class="text-sm sm:text-base font-extrabold text-amber-300 mt-0.5 tabular-nums">LKR 0.00</div>
+            </div>
+            <div class="bg-white/5 border border-white/10 rounded-xl p-3 text-center">
+              <div class="text-[11px] text-slate-300">Min Withdrawal</div>
+              <div id="worker-minwd-lkr" class="text-sm sm:text-base font-extrabold text-white mt-0.5 tabular-nums">LKR 500</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Filter Tabs & Search -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="tablist" aria-label="Task categories">
+          <button type="button" data-category="ALL" class="cat-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-colors">
+            All Tasks
+          </button>
+          <button type="button" data-category="YouTube" class="cat-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-red-500"></span>YouTube
+          </button>
+          <button type="button" data-category="Facebook" class="cat-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-blue-600"></span>Facebook
+          </button>
+          <button type="button" data-category="TikTok/Engagement" class="cat-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>TikTok/Engagement
+          </button>
+        </div>
+
+        <input id="worker-search-input" type="search" placeholder="Search tasks (Sinhala / English)..." class="w-full sm:w-72 px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+      </div>
+
+      <!-- Active Micro-Tasks -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Active Micro-Tasks</h2>
+            <p class="text-xs text-slate-500">Tap any task or "Submit Proof" to open the proof form with that task pre-selected.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="load-sample-tasks-btn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-bold transition-colors">
+              Load Sample Tasks
+            </button>
+            <span id="active-tasks-count" class="text-xs font-bold text-slate-500 px-2">4 tasks</span>
+          </div>
+        </div>
+
+        <div id="worker-tasks-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Proof Submissions + Withdraw Earnings -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- My Proof Submissions -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">My Proof Submissions</h2>
+              <p class="text-xs text-slate-500">1 proof per task per worker &bull; Reward added to Pending Proofs on submit</p>
+            </div>
+            <button id="add-proof-btn" type="button" class="px-4 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-slate-950 text-xs sm:text-sm font-extrabold transition-colors flex items-center gap-1.5">
+              <span>+ Add Proof</span>
+            </button>
+          </div>
+
+          <!-- Inline Proof Form Drawer -->
+          <div id="inline-proof-panel" class="hidden rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4 space-y-3 animate-fade-up">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900">Submit Task Proof</div>
+              <button id="close-inline-proof-btn" type="button" class="compact-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-white">
+                Hide Form
+              </button>
+            </div>
+            <div id="inline-proof-target-box" class="bg-white rounded-xl border border-emerald-200/80 p-3 text-xs space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span id="inline-proof-task-title" class="font-bold text-slate-900">Select a task below</span>
+                <span id="inline-proof-reward-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold tabular-nums">+LKR 0</span>
+              </div>
+              <p id="inline-proof-task-instructions" class="text-slate-600 leading-relaxed"></p>
+              <a id="inline-proof-task-url" href="#" target="_blank" rel="noopener noreferrer" class="inline-block font-bold text-emerald-700 hover:underline pt-0.5">
+                Open Task Link &rarr;
+              </a>
+            </div>
+            <form id="inline-proof-form" class="space-y-3">
+              <div>
+                <label for="inline-proof-task-select" class="block text-xs font-semibold text-slate-700 mb-1">Active Task *</label>
+                <select id="inline-proof-task-select" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></select>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="inline-proof-handle" class="block text-xs font-semibold text-slate-700 mb-1">Profile / Channel Name *</label>
+                  <input id="inline-proof-handle" type="text" required placeholder="e.g., @nimal_lk or FB Name" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                </div>
+                <div>
+                  <label for="inline-proof-link" class="block text-xs font-semibold text-slate-700 mb-1">Proof Link / Reference *</label>
+                  <input id="inline-proof-link" type="text" required placeholder="e.g., https://... or post/video URL" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                </div>
+              </div>
+              <div>
+                <label for="inline-proof-file" class="block text-xs font-semibold text-slate-700 mb-1">Screenshot Attachment</label>
+                <input id="inline-proof-file" type="file" accept="image/*" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-100 file:text-emerald-800 hover:file:bg-emerald-200" />
+                <div id="inline-proof-preview" class="mt-2 hidden items-center gap-2.5 text-xs text-slate-700">
+                  <img id="inline-proof-img" alt="Selected proof screenshot preview" class="w-12 h-12 rounded-lg object-cover border border-slate-300" />
+                  <span id="inline-proof-filename" class="font-medium break-all"></span>
+                </div>
+              </div>
+              <div>
+                <label for="inline-proof-notes" class="block text-xs font-semibold text-slate-700 mb-1">Notes (Sinhala / English)</label>
+                <textarea id="inline-proof-notes" rows="2" placeholder="Optional details / සටහන්..." class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></textarea>
+              </div>
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-slate-950 text-xs sm:text-sm font-extrabold transition-colors">
+                Submit Proof Now
+              </button>
+            </form>
+          </div>
+
+          <div id="worker-proofs-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Withdraw LKR Earnings -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Withdraw LKR Earnings</h2>
+            <p class="text-xs text-slate-600 mt-0.5">
+              Minimum withdrawal: <strong id="wd-min-label" class="text-slate-900">LKR 500</strong> via Sri Lanka Bank Transfer or Binance Pay (USDT).
+            </p>
+          </div>
+
+          <form id="withdraw-form" class="space-y-3">
+            <div>
+              <label for="wd-amount-input" class="block text-xs font-semibold text-slate-700 mb-1">Amount (LKR)</label>
+              <input id="wd-amount-input" type="number" min="500" step="10" required placeholder="500" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 tabular-nums" />
+            </div>
+
+            <div>
+              <label for="wd-method-select" class="block text-xs font-semibold text-slate-700 mb-1">Payout Method</label>
+              <select id="wd-method-select" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                <option value="Sri Lanka Bank Transfer">Sri Lanka Bank Transfer</option>
+                <option value="Binance Pay (USDT)">Binance Pay (USDT)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="wd-account-input" class="block text-xs font-semibold text-slate-700 mb-1">Account / Wallet Details</label>
+              <input id="wd-account-input" type="text" required placeholder="e.g., BOC 1234567890 - Name or Binance Pay ID" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+            </div>
+
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-slate-950 text-sm font-extrabold transition-colors">
+              Request Withdrawal
+            </button>
+          </form>
+
+          <div class="pt-3 border-t border-slate-100 space-y-2">
+            <div class="text-xs font-bold text-slate-700">Withdrawal Requests</div>
+            <div id="worker-withdrawals-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 2. ADVERTISER HUB                                                   -->
+    <!-- =================================================================== -->
+    <section id="view-advertiser" class="hidden space-y-5 animate-fade-up">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1.5 max-w-2xl">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Advertiser Hub &bull; LKR 5,000 Activation
+              </span>
+              <span id="adv-activation-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                Activation Pending (LKR 5,000)
+              </span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+              Fund Your Advertiser Wallet &amp; Launch Tasks
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Advertisers complete an <strong id="adv-desc-min">LKR 5,000</strong> activation / initial wallet deposit (minimum <strong id="adv-desc-min-2">LKR 5,000</strong>) via Bank Transfer or Slip Reference, then publish Sinhala/English micro-tasks with a <strong id="adv-desc-fee">20%</strong> platform fee breakdown.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="text-[11px] text-slate-500">Advertiser Wallet</div>
+              <div id="adv-wallet-lkr" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 tabular-nums">LKR 0.00</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="text-[11px] text-slate-500">Activation / Min</div>
+              <div id="adv-min-lkr" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 tabular-nums">LKR 5,000</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="text-[11px] text-slate-500">Platform Fee</div>
+              <div id="adv-fee-pct" class="text-sm sm:text-base font-extrabold text-emerald-700 mt-0.5 tabular-nums">20%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs sm:text-[13px]">
+          <div class="rounded-xl bg-emerald-50/80 border border-emerald-200 p-3.5 space-y-1.5">
+            <div class="font-extrabold text-emerald-950">සිංහල විස්තරය — Package &amp; Register Rules</div>
+            <p id="adv-notice-si" class="text-slate-700 leading-relaxed"></p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-1.5">
+            <div class="font-extrabold text-slate-900">English Notice — Package &amp; Registration</div>
+            <p id="adv-notice-en" class="text-slate-700 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Deposit / LKR 5,000 Activation</h2>
+            <p class="text-xs text-slate-600 mt-0.5">
+              Minimum amount: <strong id="adv-dep-min-label" class="text-slate-900">LKR 5,000</strong>. Submitting activates your advertiser account and logs the deposit.
+            </p>
+          </div>
+
+          <form id="adv-deposit-form" class="space-y-3">
+            <div>
+              <label id="adv-dep-amount-label" for="adv-dep-amount" class="block text-xs font-semibold text-slate-700 mb-1">Amount (LKR) &mdash; Min LKR 5,000</label>
+              <input id="adv-dep-amount" type="number" min="5000" step="100" value="5000" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 tabular-nums" />
+            </div>
+
+            <div>
+              <label for="adv-dep-method" class="block text-xs font-semibold text-slate-700 mb-1">Payment Method / Slip Reference</label>
+              <input id="adv-dep-method" type="text" required placeholder="e.g., Bank Transfer - Slip #48210" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+            </div>
+
+            <div>
+              <label for="adv-dep-notes" class="block text-xs font-semibold text-slate-700 mb-1">Notes</label>
+              <textarea id="adv-dep-notes" rows="2" placeholder="Bank branch, transfer time, or activation note..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-slate-950 text-sm font-extrabold transition-colors">
+              Submit Deposit &amp; Activate
+            </button>
+          </form>
+
+          <div class="pt-3 border-t border-slate-100 space-y-2">
+            <div class="text-xs font-bold text-slate-700">Submitted Deposits</div>
+            <div id="adv-deposits-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Create Campaign / Post Task</h2>
+              <p class="text-xs text-slate-500">Publishes directly into Active Micro-Tasks for workers.</p>
+            </div>
+            <span id="adv-gate-label" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+              Locked — Complete LKR 5,000 Activation First
+            </span>
+          </div>
+
+          <form id="adv-campaign-form" class="space-y-3">
+            <fieldset id="adv-campaign-fieldset" class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="camp-platform-select" class="block text-xs font-semibold text-slate-700 mb-1">Platform</label>
+                  <select id="camp-platform-select" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white">
+                    <option value="YouTube">YouTube</option>
+                    <option value="Facebook">Facebook</option>
+                    <option value="TikTok/Engagement">TikTok/Engagement</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="camp-category-input" class="block text-xs font-semibold text-slate-700 mb-1">Action Type</label>
+                  <input id="camp-category-input" type="text" required value="Subscribe & Watch" placeholder="e.g., Likes, Comments, Views, Subscribers, Followers" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white" />
+                </div>
+              </div>
+
+              <div>
+                <label for="camp-title-input" class="block text-xs font-semibold text-slate-700 mb-1">Task Title (Sinhala / English) *</label>
+                <input id="camp-title-input" type="text" required placeholder="e.g., Subscribe & Watch 2 Mins / චැනල් එක Subscribe කරන්න" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white" />
+              </div>
+
+              <div>
+                <label for="camp-url-input" class="block text-xs font-semibold text-slate-700 mb-1">Target Link (Optional)</label>
+                <input id="camp-url-input" type="url" placeholder="https://youtube.com/@channel or https://facebook.com/page" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white" />
+              </div>
+
+              <div>
+                <label for="camp-instructions-input" class="block text-xs font-semibold text-slate-700 mb-1">Instructions (Sinhala / English) *</label>
+                <textarea id="camp-instructions-input" rows="2" required placeholder="වීඩියෝ එක බලලා Subscribe කරන්න. / Watch, subscribe or follow, and submit proof." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white"></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="camp-reward-input" class="block text-xs font-semibold text-slate-700 mb-1">Reward per Task (LKR) *</label>
+                  <input id="camp-reward-input" type="number" min="5" step="5" value="25" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white tabular-nums" />
+                </div>
+                <div>
+                  <label for="camp-slots-input" class="block text-xs font-semibold text-slate-700 mb-1">Total Slots *</label>
+                  <input id="camp-slots-input" type="number" min="1" max="5000" value="20" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white tabular-nums" />
+                </div>
+              </div>
+
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-xs space-y-1.5">
+                <div class="font-bold text-slate-900">Estimated Campaign Cost Breakdown</div>
+                <div class="flex justify-between">
+                  <span class="text-slate-600">Worker Payout Pool:</span>
+                  <span id="camp-est-payout" class="font-bold text-slate-900 tabular-nums">LKR 500.00</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-600">Platform Fee (<span id="camp-est-fee-pct">20%</span>):</span>
+                  <span id="camp-est-fee" class="font-bold text-amber-700 tabular-nums">LKR 100.00</span>
+                </div>
+                <div class="flex justify-between pt-1 border-t border-emerald-200">
+                  <span class="font-extrabold text-emerald-950">Total Estimated Budget:</span>
+                  <span id="camp-est-total" class="font-extrabold text-emerald-700 tabular-nums">LKR 600.00</span>
+                </div>
+              </div>
+
+              <button id="camp-publish-btn" type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-200 text-slate-500 text-sm font-extrabold cursor-not-allowed transition-colors">
+                Locked — Pay LKR 5,000 to Publish
+              </button>
+            </fieldset>
+          </form>
+
+          <div class="pt-3 border-t border-slate-100 space-y-2">
+            <div class="text-xs font-bold text-slate-700">Active Campaigns</div>
+            <div id="adv-campaigns-list" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3. PROTECTED ADMIN PANEL (ADMIN EMAIL + PIN + ACTION RE-CHECK)       -->
+    <!-- =================================================================== -->
+    <section id="view-admin" class="hidden space-y-5 animate-fade-up">
+      <div class="bg-[#0F172A] text-white rounded-2xl p-5 space-y-3 border border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
+              Admin Email Verified
+            </span>
+            <span id="admin-session-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30">
+              PIN Locked
+            </span>
+          </div>
+          <button id="admin-lock-toggle-btn" type="button" class="compact-btn px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition-colors">
+            Unlock with PIN
+          </button>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold">TaskPulse Admin Panel</h1>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Protected by Firebase Admin Email (`chanubbh523@gmail.com`), Admin PIN lock, session expiry, and per-action verification before saving settings or approving items.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Review Worker Proofs</h2>
+          <span id="admin-pending-proofs-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">0 Pending</span>
+        </div>
+        <div id="admin-proofs-list" class="space-y-2.5"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Review Advertiser Deposits (LKR 5,000 Activation)</h2>
+        <div id="admin-deposits-list" class="space-y-2.5"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Manage Micro-Tasks</h2>
+
+        <form id="admin-create-task-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <select id="adm-new-platform" class="px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+            <option value="YouTube">YouTube</option>
+            <option value="Facebook">Facebook</option>
+            <option value="TikTok/Engagement">TikTok/Engagement</option>
+          </select>
+          <input id="adm-new-category" type="text" required placeholder="Category (e.g., Likes, Comments, Views)" class="px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white" />
+          <input id="adm-new-reward" type="number" min="5" step="5" value="25" required placeholder="Reward LKR" class="px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white tabular-nums" />
+          <input id="adm-new-slots" type="number" min="1" max="5000" value="30" required placeholder="Total Slots" class="px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white tabular-nums" />
+          <input id="adm-new-url" type="url" placeholder="Target URL (optional)" class="px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white" />
+          <input id="adm-new-title" type="text" required placeholder="Title (Sinhala / English)" class="px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white" />
+          <textarea id="adm-new-instructions" rows="2" required placeholder="Instructions (Sinhala / English)..." class="sm:col-span-2 px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white"></textarea>
+          <button type="submit" class="py-2.5 px-4 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-slate-950 text-sm font-extrabold transition-colors">
+            + Create Task
+          </button>
+        </form>
+
+        <div id="admin-tasks-list" class="space-y-2.5"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Edit &amp; Save Live Site Settings</h2>
+          <p class="text-xs text-slate-600 mt-0.5">
+            Saving requires active Admin PIN verification + Admin email check even if the form is already visible.
+          </p>
+        </div>
+
+        <form id="admin-settings-form" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="cfg-whatsapp-input" class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp Number</label>
+              <input id="cfg-whatsapp-input" type="text" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white" />
+            </div>
+            <div>
+              <label for="cfg-activation-input" class="block text-xs font-semibold text-slate-700 mb-1">Advertiser Activation (LKR)</label>
+              <input id="cfg-activation-input" type="number" min="100" step="100" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white tabular-nums" />
+            </div>
+            <div>
+              <label for="cfg-fee-input" class="block text-xs font-semibold text-slate-700 mb-1">Platform Fee (%)</label>
+              <input id="cfg-fee-input" type="number" min="0" max="80" step="1" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white tabular-nums" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="cfg-minwd-input" class="block text-xs font-semibold text-slate-700 mb-1">Minimum Withdrawal (LKR)</label>
+              <input id="cfg-minwd-input" type="number" min="50" step="10" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white tabular-nums" />
+            </div>
+          </div>
+
+          <div>
+            <label for="cfg-notice-si-input" class="block text-xs font-semibold text-slate-700 mb-1">Sinhala Package &amp; Registration Notice</label>
+            <textarea id="cfg-notice-si-input" rows="3" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white"></textarea>
+          </div>
+
+          <div>
+            <label for="cfg-notice-en-input" class="block text-xs font-semibold text-slate-700 mb-1">English Package &amp; Registration Notice</label>
+            <textarea id="cfg-notice-en-input" rows="3" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-slate-950 text-xs sm:text-sm font-extrabold transition-colors">
+              Save Live Site Settings
+            </button>
+            <button id="cfg-reset-defaults-btn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-bold transition-colors">
+              Reset Default Notice
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Admin Security Audit Log</h2>
+        <div id="admin-audit-list" class="space-y-2 max-h-56 overflow-y-auto pr-1 text-xs"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MOBILE BOTTOM NAVIGATION (SHOWN ONLY AFTER SIGN-IN)                   -->
+  <!-- ===================================================================== -->
+  <nav id="mobile-bottom-nav" aria-label="Mobile hub navigation" class="hidden md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 grid-cols-2 pt-1.5 pb-4 px-2">
+    <button id="mob-tab-worker" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-bold">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+      </svg>
+      <span>Worker</span>
+    </button>
+    <button id="mob-tab-advertiser" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-semibold">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/>
+      </svg>
+      <span>Advertiser</span>
+    </button>
+    <button id="mob-tab-admin" type="button" class="hidden relative flex-col items-center justify-center py-1.5 rounded-xl text-xs font-semibold">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+      </svg>
+      <span>Admin</span>
+      <span id="mob-admin-badge" class="hidden absolute top-1 right-6 px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-amber-500 text-white tabular-nums">0</span>
+    </button>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL A: PROOF SUBMISSION MODAL                                       -->
+  <!-- ===================================================================== -->
+  <div id="proof-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl border border-slate-200 shadow-2xl max-h-[92vh] overflow-y-auto p-5 sm:p-6 space-y-4 animate-fade-up">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="modal-proof-pill" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Task Proof</span>
+          <h3 id="modal-proof-title" class="text-lg font-extrabold text-slate-900 mt-1">Submit Proof</h3>
+        </div>
+        <button id="close-proof-modal-btn" type="button" aria-label="Close proof modal" class="compact-btn px-3 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 text-sm font-bold">
+          &#10005;
+        </button>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-slate-700">Task Details</span>
+          <span id="modal-proof-reward" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold tabular-nums">+LKR 0</span>
+        </div>
+        <p id="modal-proof-instructions" class="text-slate-700 leading-relaxed"></p>
+        <a id="modal-proof-url" href="#" target="_blank" rel="noopener noreferrer" class="inline-block font-bold text-emerald-700 hover:underline pt-0.5">
+          Open Target Link &rarr;
+        </a>
+      </div>
+
+      <form id="modal-proof-form" class="space-y-3">
+        <div>
+          <label for="modal-proof-task-select" class="block text-xs font-semibold text-slate-700 mb-1">Select Task *</label>
+          <select id="modal-proof-task-select" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white"></select>
+        </div>
+
+        <div>
+          <label for="modal-proof-handle" class="block text-xs font-semibold text-slate-700 mb-1">Profile / Channel Name *</label>
+          <input id="modal-proof-handle" type="text" required placeholder="e.g., @kasun_sl or Facebook Profile Name" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white" />
+        </div>
+
+        <div>
+          <label for="modal-proof-link" class="block text-xs font-semibold text-slate-700 mb-1">Proof Link / Reference *</label>
+          <input id="modal-proof-link" type="text" required placeholder="e.g., https://youtube.com/watch?v=... or proof link" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white" />
+        </div>
+
+        <div>
+          <label for="modal-proof-file" class="block text-xs font-semibold text-slate-700 mb-1">Screenshot Attachment</label>
+          <input id="modal-proof-file" type="file" accept="image/*" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-slate-50 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-100 file:text-emerald-800 hover:file:bg-emerald-200" />
+          <div id="modal-proof-preview" class="mt-2 hidden items-center gap-2.5 text-xs text-slate-700">
+            <img id="modal-proof-img" alt="Proof screenshot preview" class="w-12 h-12 rounded-lg object-cover border border-slate-300" />
+            <span id="modal-proof-filename" class="font-medium break-all"></span>
+          </div>
+        </div>
+
+        <div>
+          <label for="modal-proof-notes" class="block text-xs font-semibold text-slate-700 mb-1">Notes (Sinhala / English)</label>
+          <textarea id="modal-proof-notes" rows="2" placeholder="Watch time, comment, or Sinhala/English notes..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white"></textarea>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button id="cancel-proof-modal-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">
+            Cancel
+          </button>
+          <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-slate-950 text-sm font-extrabold">
+            Submit Proof
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL B: HOME SCREEN / PWA GUIDE MODAL                                -->
+  <!-- ===================================================================== -->
+  <div id="pwa-guide-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">Add TaskPulse to Home Screen</h3>
+        <button id="close-pwa-modal-btn" type="button" aria-label="Close PWA guide" class="compact-btn px-3 py-1.5 rounded-xl text-slate-500 hover:bg-slate-100 text-sm font-bold">
+          &#10005;
+        </button>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm text-slate-700">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+          <div class="font-bold text-slate-900">Android (Google Chrome)</div>
+          <p class="mt-1 text-slate-600">Open the TaskPulse URL in Chrome &rarr; tap the <strong>three-dot menu (&vellip;)</strong> &rarr; tap <strong>"Add to Home screen"</strong> &rarr; tap <strong>Add</strong>.</p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+          <div class="font-bold text-slate-900">iPhone / iPad (Safari)</div>
+          <p class="mt-1 text-slate-600">Open in Safari &rarr; tap <strong>Share</strong> &rarr; tap <strong>"Add to Home Screen"</strong> &rarr; tap <strong>Add</strong>.</p>
+        </div>
+      </div>
+      <button id="done-pwa-modal-btn" type="button" class="w-full py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-sm font-bold">
+        Got It
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL C: STORAGE & SYNC STATUS MODAL                                  -->
+  <!-- ===================================================================== -->
+  <div id="quick-sync-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Storage &amp; Sync Status</h3>
+          <p class="text-xs text-slate-500">Syncs with Firebase (task-pulse-2cfa1) + localStorage fallback.</p>
+        </div>
+        <button id="close-sync-modal-btn" type="button" aria-label="Close sync modal" class="compact-btn px-3 py-1.5 rounded-xl text-slate-500 hover:bg-slate-100 text-sm font-bold">
+          &#10005;
+        </button>
+      </div>
+      <div id="quick-sync-summary" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-700 space-y-1"></div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="quick-sync-close-btn" type="button" class="px-4 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-slate-950 text-xs sm:text-sm font-extrabold">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL D: ACCOUNT / SIGN OUT MODAL                                     -->
+  <!-- ===================================================================== -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Account Session</h3>
+          <p id="auth-current-user-label" class="text-xs text-slate-500">Signed in</p>
+        </div>
+        <button id="close-auth-modal-btn" type="button" aria-label="Close auth modal" class="compact-btn px-3 py-1.5 rounded-xl text-slate-500 hover:bg-slate-100 text-sm font-bold">
+          &#10005;
+        </button>
+      </div>
+      <div id="auth-session-details" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-700"></div>
+      <button id="auth-signout-btn" type="button" class="w-full py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs sm:text-sm font-bold">
+        Sign Out &amp; Lock Site
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL E: ADMIN PIN VERIFICATION MODAL                                 -->
+  <!-- ===================================================================== -->
+  <div id="admin-pin-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">2nd Layer Lock</span>
+          <h3 class="text-lg font-extrabold text-slate-900 mt-1">Admin PIN Verification</h3>
+        </div>
+        <button id="close-pin-modal-btn" type="button" aria-label="Close PIN modal" class="compact-btn px-3 py-1.5 rounded-xl text-slate-500 hover:bg-slate-100 text-sm font-bold">
+          &#10005;
+        </button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Enter Admin PIN for <strong class="text-slate-900">chanubbh523@gmail.com</strong> to unlock or modify settings.
+      </p>
+      <form id="admin-pin-form" class="space-y-3">
+        <div>
+          <label for="admin-pin-input" class="block text-xs font-semibold text-slate-700 mb-1">Admin PIN</label>
+          <input id="admin-pin-input" type="password" inputmode="numeric" autocomplete="off" required placeholder="••••" class="w-full px-3 py-2 text-center tracking-widest text-base font-extrabold rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="cancel-pin-modal-btn" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs sm:text-sm font-bold hover:bg-slate-50">
+            Cancel
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-slate-950 text-xs sm:text-sm font-extrabold">
+            Verify PIN
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT (MANDATORY AUTH + MULTI-LAYER ADMIN LOCK)      -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    (function () {
+      "use strict";
+
+      const ADMIN_EMAIL = "chanubbh523@gmail.com";
+      const ADMIN_PIN = "7391"; // ඔයාගේ PIN එක මෙතනින් වෙනස් කරන්න
+      const ADMIN_SESSION_MS = 5 * 60 * 1000; // විනාඩි 5ක Admin PIN session
+      const MAX_PIN_ATTEMPTS = 3;
+      const PIN_LOCKOUT_MS = 60 * 1000; // තත්පර 60ක lockout
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyAMWXrhxlHQgjw1vt9szR0236ovRjR-vqQ",
+        authDomain: "task-pulse-2cfa1.firebaseapp.com",
+        projectId: "task-pulse-2cfa1",
+        storageBucket: "task-pulse-2cfa1.firebasestorage.app",
+        messagingSenderId: "700395166931",
+        appId: "1:700395166931:web:e2cfaa2d21acc406820826",
+        measurementId: "G-ZTLXCNS93J"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      const firestoreDocRef = doc(db, "taskpulse_app", "main_state");
+
+      const STORAGE_KEY = "taskpulse_lk_v3";
+      const WORKER_ID = "worker_sl_default";
+
+      const DEFAULT_SETTINGS = {
+        whatsappNumber: "0784378925",
+        activationMinLkr: 5000,
+        platformFeePct: 20,
+        minWithdrawLkr: 500,
+        noticeSi: "ඔයාටත් මේ වෙබ්සයිට් එක තුල ඔයාගෙ සෝසල් මිඩියා වලට අදාල ලයික් (Likes), කමෙන්ට් (Comments), විව්ස් (Views), සබ්ස්ක්‍රයිබ් (Subscribers), ෆලොවස්ලා (Followers) ලබාගැනීමට ටාක්ස් දැමීමට අවශ්‍යනම් රු. 5,000 ක මුදලක් ගෙවා රෙජිස්ටර් වීම අනිවාර්යයි. එ පිළිබඳව වැඩිදුර දැනගැනීමට වට්ස්ඇප් ඇමතුමක් හෝ මැසේජ් එකක් දාන්න: WhatsApp NB - 0784378925.",
+        noticeEn: "To post tasks on this website and get Likes, Comments, Views, Subscribers, and Followers for your social media accounts, registering with an LKR 5,000 payment is mandatory. For more details, call or message on WhatsApp: WhatsApp NB - 0784378925."
+      };
+
+      let memoryStore = null;
+      let currentUser = null;
+      let cloudConnected = false;
+      let applyingRemoteState = false;
+      let unsubscribeFirestore = null;
+
+      // Admin PIN & Lockout state (locked by default)
+      let adminPinVerifiedUntil = 0;
+      let failedPinAttempts = 0;
+      let pinLockoutUntil = 0;
+      let pendingAdminActionCallback = null;
+
+      function isSignedIn() {
+        return Boolean(currentUser);
+      }
+
+      function isAuthorizedAdminEmail() {
+        return Boolean(
+          currentUser &&
+          currentUser.email &&
+          currentUser.email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase()
+        );
+      }
+
+      function isAdminUrlEnabled() {
+        try {
+          const params = new URLSearchParams(window.location.search || "");
+          return params.get("admin") === "open";
+        } catch (_err) {
+          return false;
+        }
+      }
+
+      function isAdminTabVisible() {
+        return isSignedIn() && isAuthorizedAdminEmail() && isAdminUrlEnabled();
+      }
+
+      function hasValidAdminPinSession() {
+        return isSignedIn() && isAuthorizedAdminEmail() && Date.now() < adminPinVerifiedUntil;
+      }
+
+      function canPerformAdminActions() {
+        return isSignedIn() && isAuthorizedAdminEmail() && hasValidAdminPinSession();
+      }
+
+      function appendAuditLog(actionSummary) {
+        if (!isAuthorizedAdminEmail()) return;
+        const entry = {
+          id: "aud_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+          actor: currentUser.email,
+          action: String(actionSummary || "Admin action"),
+          at: new Date().toISOString()
+        };
+        if (!Array.isArray(state.adminAuditLogs)) state.adminAuditLogs = [];
+        state.adminAuditLogs.unshift(entry);
+        state.adminAuditLogs = state.adminAuditLogs.slice(0, 40);
+      }
+
+      function readStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (_err) {
+          return key === STORAGE_KEY ? memoryStore : null;
+        }
+      }
+
+      function writeStorage(key, value) {
+        if (key === STORAGE_KEY) {
+          memoryStore = value;
+        }
+        try {
+          window.localStorage.setItem(key, value);
+          return true;
+        } catch (_err) {
+          return false;
+        }
+      }
+
+      function createSampleTasks() {
+        return [
+          {
+            id: "task_yt_sub_01",
+            platform: "YouTube",
+            category: "Subscribe & Watch",
+            title: "Subscribe & Watch 2 Mins — Lanka Tech Review",
+            url: "https://www.youtube.com/@LankaTechReview",
+            instructions: "වීඩියෝ එක විනාඩි 2ක් බලලා Subscribe කරන්න. / Watch at least 2 minutes, subscribe to the channel, and submit your channel name & proof link.",
+            rewardLkr: 25,
+            totalSlots: 30,
+            usedSlots: 4,
+            active: true
+          },
+          {
+            id: "task_fb_page_02",
+            platform: "Facebook",
+            category: "Page Follow & Like",
+            title: "Follow Facebook Page & Like Latest Post",
+            url: "https://www.facebook.com/TaskPulseLK",
+            instructions: "Page එක Follow කරලා අලුත් Post එකට Like කරන්න. / Follow the Facebook page and like the latest post.",
+            rewardLkr: 20,
+            totalSlots: 40,
+            usedSlots: 6,
+            active: true
+          },
+          {
+            id: "task_tt_eng_03",
+            platform: "TikTok/Engagement",
+            category: "Watch, Like & Comment",
+            title: "Watch Full Reel, Like & Comment in Sinhala/English",
+            url: "https://www.tiktok.com/@taskpulse.lk",
+            instructions: "Reel එක සම්පූර්ණයෙන් බලලා Like සහ Comment එකක් දාන්න. / Watch the full clip, like, and leave a genuine comment.",
+            rewardLkr: 30,
+            totalSlots: 25,
+            usedSlots: 3,
+            active: true
+          },
+          {
+            id: "task_yt_cmt_04",
+            platform: "YouTube",
+            category: "Like & Comment",
+            title: "Like Video & Comment Feedback",
+            url: "https://www.youtube.com/watch?v=srilanka_microtask",
+            instructions: "වීඩියෝ එකට Like කරලා අදහසක් Comment කරන්න. / Like the video and post a helpful comment.",
+            rewardLkr: 20,
+            totalSlots: 35,
+            usedSlots: 5,
+            active: true
+          }
+        ];
+      }
+
+      function createDefaultState() {
+        return {
+          worker: {
+            id: WORKER_ID,
+            balanceLkr: 0
+          },
+          advertiser: {
+            activated: false,
+            walletLkr: 0
+          },
+          settings: { ...DEFAULT_SETTINGS },
+          tasks: createSampleTasks(),
+          proofs: [],
+          deposits: [],
+          withdrawals: [],
+          adminAuditLogs: []
+        };
+      }
+
+      function normalizeState(parsed) {
+        const base = createDefaultState();
+        if (!parsed || typeof parsed !== "object") return base;
+        return {
+          worker: { ...base.worker, ...(parsed.worker || {}) },
+          advertiser: { ...base.advertiser, ...(parsed.advertiser || {}) },
+          settings: { ...base.settings, ...(parsed.settings || {}) },
+          tasks: Array.isArray(parsed.tasks)
+            ? parsed.tasks.map((t) => ({
+                ...t,
+                rewardLkr: Number(t.rewardLkr) || 0,
+                totalSlots: Math.max(1, Number(t.totalSlots) || 1),
+                usedSlots: Math.max(0, Number(t.usedSlots) || 0),
+                active: t.active !== false
+              }))
+            : base.tasks,
+          proofs: Array.isArray(parsed.proofs) ? parsed.proofs : [],
+          deposits: Array.isArray(parsed.deposits) ? parsed.deposits : [],
+          withdrawals: Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [],
+          adminAuditLogs: Array.isArray(parsed.adminAuditLogs) ? parsed.adminAuditLogs : []
+        };
+      }
+
+      function loadState() {
+        const base = createDefaultState();
+        const raw = readStorage(STORAGE_KEY);
+        if (!raw) {
+          writeStorage(STORAGE_KEY, JSON.stringify(base));
+          return base;
+        }
+        try {
+          return normalizeState(JSON.parse(raw));
+        } catch (_err) {
+          return base;
+        }
+      }
+
+      let state = loadState();
+      let activeHub = "worker";
+      let activeCategory = "ALL";
+      let searchQuery = "";
+      let activeProofTaskId = "";
+      let draftAttachment = { name: "", dataUrl: "" };
+
+      async function pushStateToFirestore() {
+        if (!isSignedIn() || applyingRemoteState) return;
+        try {
+          await setDoc(firestoreDocRef, {
+            ...state,
+            updatedBy: currentUser.email,
+            updatedAt: Date.now()
+          }, { merge: true });
+          cloudConnected = true;
+          renderHeaderAndBadges();
+        } catch (_err) {
+          cloudConnected = false;
+          renderHeaderAndBadges();
+        }
+      }
+
+      function saveState() {
+        if (!isSignedIn()) return;
+        writeStorage(STORAGE_KEY, JSON.stringify(state));
+        pushStateToFirestore();
+      }
+
+      function stopFirestoreSync() {
+        if (typeof unsubscribeFirestore === "function") {
+          unsubscribeFirestore();
+          unsubscribeFirestore = null;
+        }
+        cloudConnected = false;
+      }
+
+      async function startFirestoreSync() {
+        stopFirestoreSync();
+        if (!isSignedIn()) return;
+        try {
+          const snap = await getDoc(firestoreDocRef);
+          if (snap.exists()) {
+            applyingRemoteState = true;
+            state = normalizeState(snap.data());
+            writeStorage(STORAGE_KEY, JSON.stringify(state));
+            applyingRemoteState = false;
+            cloudConnected = true;
+            renderAll();
+          } else {
+            await pushStateToFirestore();
+          }
+        } catch (_err) {
+          cloudConnected = false;
+        }
+
+        unsubscribeFirestore = onSnapshot(firestoreDocRef, (snapshot) => {
+          if (!snapshot.exists() || !isSignedIn()) return;
+          cloudConnected = true;
+          applyingRemoteState = true;
+          state = normalizeState(snapshot.data());
+          writeStorage(STORAGE_KEY, JSON.stringify(state));
+          applyingRemoteState = false;
+          renderAll();
+        }, () => {
+          cloudConnected = false;
+          renderHeaderAndBadges();
+        });
+      }
+
+      function syncAuthGateUI() {
+        const signedIn = isSignedIn();
+        const gateEl = document.getElementById("auth-gate-screen");
+        const mainEl = document.getElementById("app-main-content");
+        const mobNavEl = document.getElementById("mobile-bottom-nav");
+        const authLabel = document.getElementById("header-auth-label");
+        const modalUserLabel = document.getElementById("auth-current-user-label");
+        const sessionDetails = document.getElementById("auth-session-details");
+
+        if (signedIn) {
+          gateEl?.classList.add("hidden");
+          mainEl?.classList.remove("hidden");
+          mobNavEl?.classList.remove("hidden");
+          mobNavEl?.classList.add("grid");
+          if (authLabel) authLabel.textContent = currentUser.email.split("@")[0];
+          if (modalUserLabel) modalUserLabel.textContent = `Signed in as ${currentUser.email}`;
+          if (sessionDetails) {
+            sessionDetails.innerHTML = `<div><strong>Email:</strong> ${escapeHtml(currentUser.email)}</div><div><strong>UID:</strong> ${escapeHtml(currentUser.uid)}</div>`;
+          }
+          renderAll();
+        } else {
+          adminPinVerifiedUntil = 0;
+          pendingAdminActionCallback = null;
+          stopFirestoreSync();
+          document.getElementById("proof-modal")?.classList.add("hidden");
+          document.getElementById("auth-modal")?.classList.add("hidden");
+          document.getElementById("admin-pin-modal")?.classList.add("hidden");
+          gateEl?.classList.remove("hidden");
+          mainEl?.classList.add("hidden");
+          mobNavEl?.classList.add("hidden");
+          mobNavEl?.classList.remove("grid");
+          if (authLabel) authLabel.textContent = "Sign In";
+          renderHeaderAndBadges();
+        }
+      }
+
+      onAuthStateChanged(auth, (user) => {
+        currentUser = user || null;
+        if (!isAuthorizedAdminEmail()) {
+          adminPinVerifiedUntil = 0;
+          pendingAdminActionCallback = null;
+          if (activeHub === "admin") activeHub = "worker";
+        }
+        syncAuthGateUI();
+        if (currentUser) {
+          startFirestoreSync();
+        }
+      });
+
+      function openPinModal(onVerified) {
+        if (!isSignedIn() || !isAuthorizedAdminEmail()) {
+          showToast("Access Denied: Only authorized admin email can unlock Admin.", "error");
+          return;
+        }
+        if (Date.now() < pinLockoutUntil) {
+          const secLeft = Math.ceil((pinLockoutUntil - Date.now()) / 1000);
+          showToast(`Too many wrong PINs. Locked for ${secLeft}s.`, "error");
+          return;
+        }
+        pendingAdminActionCallback = typeof onVerified === "function" ? onVerified : null;
+        const modal = document.getElementById("admin-pin-modal");
+        const input = document.getElementById("admin-pin-input");
+        if (input) input.value = "";
+        modal?.classList.remove("hidden");
+        window.setTimeout(() => input?.focus(), 40);
+      }
+
+      function closePinModal(clearPending) {
+        document.getElementById("admin-pin-modal")?.classList.add("hidden");
+        if (clearPending) pendingAdminActionCallback = null;
+      }
+
+      function requireVerifiedAdmin(actionFn) {
+        if (!isSignedIn() || !isAuthorizedAdminEmail()) {
+          showToast("Access Denied: Admin account required.", "error");
+          return false;
+        }
+        if (hasValidAdminPinSession()) {
+          adminPinVerifiedUntil = Date.now() + ADMIN_SESSION_MS;
+          actionFn();
+          return true;
+        }
+        openPinModal(() => {
+          actionFn();
+        });
+        return false;
+      }
+
+      function escapeHtml(text) {
+        return String(text == null ? "" : text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatLkr(amount) {
+        const num = Number(amount) || 0;
+        return "LKR " + num.toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function formatWholeLkr(amount) {
+        const num = Number(amount) || 0;
+        return "LKR " + num.toLocaleString("en-US", {
+          maximumFractionDigits: 0
+        });
+      }
+
+      function showToast(msg, variant) {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+        const el = document.createElement("div");
+        const styleClass = variant === "error"
+          ? "bg-rose-950 text-rose-100 border-rose-500/60"
+          : variant === "info"
+            ? "bg-slate-800 text-slate-100 border-slate-500/60"
+            : "bg-[#0F172A] text-white border-[#10B981]/60";
+
+        el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 animate-fade-up ${styleClass}`;
+        const textSpan = document.createElement("span");
+        textSpan.textContent = msg;
+
+        const closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.className = "compact-btn px-2 py-0.5 rounded-lg opacity-80 hover:opacity-100 text-xs font-bold";
+        closeBtn.textContent = "✕";
+        closeBtn.addEventListener("click", () => el.remove());
+
+        el.appendChild(textSpan);
+        el.appendChild(closeBtn);
+        container.appendChild(el);
+
+        window.setTimeout(() => {
+          if (el.parentNode) el.remove();
+        }, 3600);
+      }
+
+      function syncAdminVisibility() {
+        const adminAllowed = isAdminTabVisible();
+        const deskAdmin = document.getElementById("desk-tab-admin");
+        const mobAdmin = document.getElementById("mob-tab-admin");
+        const mobNav = document.getElementById("mobile-bottom-nav");
+
+        if (adminAllowed) {
+          deskAdmin?.classList.remove("hidden");
+          deskAdmin?.classList.add("flex");
+          mobAdmin?.classList.remove("hidden");
+          mobAdmin?.classList.add("flex");
+          mobNav?.classList.remove("grid-cols-2");
+          mobNav?.classList.add("grid-cols-3");
+        } else {
+          if (activeHub === "admin") activeHub = "worker";
+          deskAdmin?.classList.add("hidden");
+          deskAdmin?.classList.remove("flex");
+          mobAdmin?.classList.add("hidden");
+          mobAdmin?.classList.remove("flex");
+          mobNav?.classList.remove("grid-cols-3");
+          mobNav?.classList.add("grid-cols-2");
+        }
+      }
+
+      function switchHub(hubName) {
+        if (!isSignedIn()) {
+          showToast("Sign In required to access hubs.", "info");
+          return;
+        }
+        if (hubName === "admin") {
+          if (!isAuthorizedAdminEmail()) {
+            activeHub = "worker";
+            showToast("Access Denied: Admin account required.", "error");
+            renderAll();
+            return;
+          }
+          if (!isAdminUrlEnabled()) {
+            activeHub = "worker";
+            renderAll();
+            return;
+          }
+          activeHub = "admin";
+          syncAdminVisibility();
+          renderAll();
+          if (!hasValidAdminPinSession()) {
+            openPinModal(null);
+          }
+          return;
+        }
+
+        activeHub = hubName;
+        syncAdminVisibility();
+        renderAll();
+      }
+
+      function getEligibleTasksForProof(includeTaskId) {
+        return state.tasks.filter((t) => {
+          if (t.active === false) return false;
+          if (includeTaskId && t.id === includeTaskId) return true;
+          const remaining = Math.max(0, Number(t.totalSlots) - Number(t.usedSlots || 0));
+          const alreadyDone = state.proofs.some((p) => p.taskId === t.id && p.workerId === state.worker.id);
+          return remaining > 0 && !alreadyDone;
+        });
+      }
+
+      function populateProofTaskSelect(selectEl, preferredTaskId) {
+        if (!selectEl) return;
+        const eligible = getEligibleTasksForProof(preferredTaskId);
+        if (eligible.length === 0) {
+          selectEl.innerHTML = `<option value="">No open tasks available for proof</option>`;
+          selectEl.value = "";
+          return;
+        }
+        selectEl.innerHTML = eligible.map((t) => {
+          const left = Math.max(0, Number(t.totalSlots) - Number(t.usedSlots || 0));
+          return `<option value="${escapeHtml(t.id)}">${escapeHtml(t.title)} (+LKR ${Number(t.rewardLkr).toFixed(0)} • ${left} left)</option>`;
+        }).join("");
+
+        if (preferredTaskId && eligible.some((t) => t.id === preferredTaskId)) {
+          selectEl.value = preferredTaskId;
+        } else {
+          selectEl.value = eligible[0].id;
+        }
+      }
+
+      function updateProofTargetPreview(taskId) {
+        const task = state.tasks.find((t) => t.id === taskId) || null;
+        const titleEl = document.getElementById("inline-proof-task-title");
+        const badgeEl = document.getElementById("inline-proof-reward-badge");
+        const instEl = document.getElementById("inline-proof-task-instructions");
+        const urlEl = document.getElementById("inline-proof-task-url");
+
+        const mTitle = document.getElementById("modal-proof-title");
+        const mPill = document.getElementById("modal-proof-pill");
+        const mReward = document.getElementById("modal-proof-reward");
+        const mInst = document.getElementById("modal-proof-instructions");
+        const mUrl = document.getElementById("modal-proof-url");
+
+        if (!task) {
+          if (titleEl) titleEl.textContent = "No eligible tasks available right now";
+          if (badgeEl) badgeEl.textContent = "+LKR 0";
+          if (instEl) instEl.textContent = "All active tasks either have a proof from you or have 0 slots left.";
+          if (urlEl) { urlEl.href = "#"; urlEl.classList.add("hidden"); }
+          if (mTitle) mTitle.textContent = "Submit Proof";
+          if (mPill) mPill.textContent = "No Open Task";
+          if (mReward) mReward.textContent = "+LKR 0";
+          if (mInst) mInst.textContent = "No eligible open tasks available.";
+          if (mUrl) { mUrl.href = "#"; mUrl.classList.add("hidden"); }
+          return;
+        }
+
+        const rewardText = `+LKR ${Number(task.rewardLkr).toFixed(0)}`;
+        if (titleEl) titleEl.textContent = task.title;
+        if (badgeEl) badgeEl.textContent = rewardText;
+        if (instEl) instEl.textContent = task.instructions;
+        if (urlEl) {
+          if (task.url) { urlEl.href = task.url; urlEl.classList.remove("hidden"); }
+          else { urlEl.href = "#"; urlEl.classList.add("hidden"); }
+        }
+        if (mTitle) mTitle.textContent = task.title;
+        if (mPill) mPill.textContent = `${task.platform} • ${task.category}`;
+        if (mReward) mReward.textContent = rewardText;
+        if (mInst) mInst.textContent = task.instructions;
+        if (mUrl) {
+          if (task.url) { mUrl.href = task.url; mUrl.classList.remove("hidden"); }
+          else { mUrl.href = "#"; mUrl.classList.add("hidden"); }
+        }
+      }
+
+      function setAttachmentPreview(file) {
+        const inlineBox = document.getElementById("inline-proof-preview");
+        const inlineImg = document.getElementById("inline-proof-img");
+        const inlineName = document.getElementById("inline-proof-filename");
+
+        const modalBox = document.getElementById("modal-proof-preview");
+        const modalImg = document.getElementById("modal-proof-img");
+        const modalName = document.getElementById("modal-proof-filename");
+
+        if (!file) {
+          draftAttachment = { name: "", dataUrl: "" };
+          inlineBox?.classList.add("hidden");
+          inlineBox?.classList.remove("flex");
+          modalBox?.classList.add("hidden");
+          modalBox?.classList.remove("flex");
+          return;
+        }
+
+        draftAttachment = { name: file.name, dataUrl: "" };
+        if (inlineName) inlineName.textContent = file.name;
+        if (modalName) modalName.textContent = file.name;
+        inlineBox?.classList.remove("hidden");
+        inlineBox?.classList.add("flex");
+        modalBox?.classList.remove("hidden");
+        modalBox?.classList.add("flex");
+
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const src = typeof ev.target?.result === "string" ? ev.target.result : "";
+          draftAttachment.dataUrl = src;
+          if (src && inlineImg) inlineImg.src = src;
+          if (src && modalImg) modalImg.src = src;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function openProofFormForTask(taskId) {
+        if (!isSignedIn()) {
+          showToast("Please Sign In first.", "error");
+          return;
+        }
+        const targetTaskId = taskId || "";
+        activeProofTaskId = targetTaskId;
+
+        const inlineSelect = document.getElementById("inline-proof-task-select");
+        const modalSelect = document.getElementById("modal-proof-task-select");
+        populateProofTaskSelect(inlineSelect, targetTaskId);
+        populateProofTaskSelect(modalSelect, targetTaskId);
+
+        const chosenId = (modalSelect && modalSelect.value) || (inlineSelect && inlineSelect.value) || "";
+        activeProofTaskId = chosenId;
+        updateProofTargetPreview(chosenId);
+
+        document.getElementById("inline-proof-panel")?.classList.remove("hidden");
+        document.getElementById("proof-modal")?.classList.remove("hidden");
+      }
+
+      function closeProofModal() {
+        document.getElementById("proof-modal")?.classList.add("hidden");
+      }
+
+      function hasSubmittedProofForTask(taskId, workerId) {
+        return state.proofs.some(
+          (p) => p.taskId === taskId && p.workerId === (workerId || state.worker.id)
+        );
+      }
+
+      function submitProofFromValues(taskId, handle, proofLink, notes) {
+        if (!isSignedIn()) {
+          showToast("Sign In required to submit proof.", "error");
+          return false;
+        }
+        const cleanTaskId = String(taskId || "").trim();
+        const cleanHandle = String(handle || "").trim();
+        const cleanLink = String(proofLink || "").trim();
+        const cleanNotes = String(notes || "").trim();
+
+        if (!cleanTaskId) {
+          showToast("Please choose an active task.", "error");
+          return false;
+        }
+        if (!cleanHandle || !cleanLink) {
+          showToast("Profile/Channel name and Proof link are required.", "error");
+          return false;
+        }
+
+        const task = state.tasks.find((t) => t.id === cleanTaskId);
+        if (!task || task.active === false) {
+          showToast("Selected task is not active.", "error");
+          return false;
+        }
+
+        if (hasSubmittedProofForTask(task.id, state.worker.id)) {
+          showToast("Duplicate proof blocked: you already submitted proof for this task (1 proof per task).", "error");
+          return false;
+        }
+
+        const remaining = Math.max(0, Number(task.totalSlots) - Number(task.usedSlots || 0));
+        if (remaining <= 0) {
+          showToast("No remaining slots left for this task.", "error");
+          return false;
+        }
+
+        task.usedSlots = Number(task.usedSlots || 0) + 1;
+        state.proofs.unshift({
+          id: "prf_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          taskId: task.id,
+          taskTitle: task.title,
+          platform: task.platform,
+          workerId: state.worker.id,
+          submittedBy: currentUser.email,
+          handle: cleanHandle,
+          proofLink: cleanLink,
+          screenshotName: draftAttachment.name || "",
+          screenshotDataUrl: "",
+          notes: cleanNotes,
+          rewardLkr: Number(task.rewardLkr) || 0,
+          status: "PENDING"
+        });
+
+        draftAttachment = { name: "", dataUrl: "" };
+        const pFile = document.getElementById("modal-proof-file");
+        const iFile = document.getElementById("inline-proof-file");
+        if (pFile) pFile.value = "";
+        if (iFile) iFile.value = "";
+        setAttachmentPreview(null);
+
+        document.getElementById("modal-proof-form")?.reset();
+        document.getElementById("inline-proof-form")?.reset();
+
+        closeProofModal();
+        saveState();
+        renderAll();
+        showToast("Proof submitted & synced to Firestore!", "success");
+        return true;
+      }
+
+      function loadSampleTasks() {
+        if (!isSignedIn()) return;
+        const samples = createSampleTasks();
+        let added = 0;
+        samples.forEach((sample) => {
+          const existing = state.tasks.find((t) => t.id === sample.id);
+          if (!existing) {
+            state.tasks.push({ ...sample });
+            added += 1;
+          } else if (existing.active === false) {
+            existing.active = true;
+            added += 1;
+          }
+        });
+        saveState();
+        renderAll();
+        showToast(
+          added > 0
+            ? `Loaded ${added} sample Sri Lankan micro-tasks.`
+            : "Sample tasks are already active in your task list.",
+          "success"
+        );
+      }
+
+      function handleWithdrawSubmit(event) {
+        event.preventDefault();
+        if (!isSignedIn()) return;
+        const minWithdraw = Math.max(1, Number(state.settings.minWithdrawLkr) || 500);
+        const amount = Number(document.getElementById("wd-amount-input")?.value);
+        const method = String(document.getElementById("wd-method-select")?.value || "Sri Lanka Bank Transfer");
+        const account = String(document.getElementById("wd-account-input")?.value || "").trim();
+
+        if (!Number.isFinite(amount) || amount < minWithdraw) {
+          showToast(`Minimum withdrawal is LKR ${minWithdraw}.`, "error");
+          return;
+        }
+        if (amount > Number(state.worker.balanceLkr || 0)) {
+          showToast("Insufficient Available Balance for this withdrawal.", "error");
+          return;
+        }
+        if (!account) {
+          showToast("Please enter your bank account or Binance Pay details.", "error");
+          return;
+        }
+
+        state.worker.balanceLkr = Number((Number(state.worker.balanceLkr) - amount).toFixed(2));
+        state.withdrawals.unshift({
+          id: "wd_" + Date.now(),
+          amountLkr: amount,
+          method,
+          account,
+          requestedBy: currentUser.email,
+          status: "PENDING"
+        });
+
+        event.target.reset();
+        saveState();
+        renderAll();
+        showToast(`Withdrawal request of ${formatLkr(amount)} recorded.`, "success");
+      }
+
+      function updateCampaignEstimate() {
+        const feePct = Math.max(0, Number(state.settings.platformFeePct) || 20);
+        const reward = Math.max(0, Number(document.getElementById("camp-reward-input")?.value) || 0);
+        const slots = Math.max(1, Number(document.getElementById("camp-slots-input")?.value) || 1);
+        const payout = reward * slots;
+        const fee = (payout * feePct) / 100;
+        const total = payout + fee;
+
+        const payoutEl = document.getElementById("camp-est-payout");
+        const feePctEl = document.getElementById("camp-est-fee-pct");
+        const feeEl = document.getElementById("camp-est-fee");
+        const totalEl = document.getElementById("camp-est-total");
+
+        if (payoutEl) payoutEl.textContent = formatLkr(payout);
+        if (feePctEl) feePctEl.textContent = `${feePct}%`;
+        if (feeEl) feeEl.textContent = formatLkr(fee);
+        if (totalEl) totalEl.textContent = formatLkr(total);
+      }
+
+      function handleAdvertiserDepositSubmit(event) {
+        event.preventDefault();
+        if (!isSignedIn()) return;
+        const minActivation = Math.max(100, Number(state.settings.activationMinLkr) || 5000);
+        const amount = Number(document.getElementById("adv-dep-amount")?.value);
+        const method = String(document.getElementById("adv-dep-method")?.value || "").trim();
+        const notes = String(document.getElementById("adv-dep-notes")?.value || "").trim();
+
+        if (!Number.isFinite(amount) || amount < minActivation) {
+          showToast(`Minimum Advertiser deposit / activation amount is ${formatWholeLkr(minActivation)}.`, "error");
+          return;
+        }
+        if (!method) {
+          showToast("Please enter a payment method or slip reference.", "error");
+          return;
+        }
+
+        state.advertiser.activated = true;
+        state.advertiser.walletLkr = Number((Number(state.advertiser.walletLkr || 0) + amount).toFixed(2));
+        state.deposits.unshift({
+          id: "dep_" + Date.now(),
+          amountLkr: amount,
+          method,
+          notes,
+          submittedBy: currentUser.email,
+          status: "PENDING"
+        });
+
+        event.target.reset();
+        const amtEl = document.getElementById("adv-dep-amount");
+        if (amtEl) amtEl.value = String(minActivation);
+
+        saveState();
+        renderAll();
+        showToast(`Advertiser activated and ${formatLkr(amount)} deposit logged.`, "success");
+      }
+
+      function handleCreateCampaignSubmit(event) {
+        event.preventDefault();
+        if (!isSignedIn()) return;
+        const minActivation = Math.max(100, Number(state.settings.activationMinLkr) || 5000);
+        if (!state.advertiser.activated) {
+          showToast(`Complete the ${formatWholeLkr(minActivation)} Advertiser activation / deposit first.`, "error");
+          document.getElementById("adv-dep-method")?.focus();
+          return;
+        }
+
+        const platform = String(document.getElementById("camp-platform-select")?.value || "YouTube");
+        const category = String(document.getElementById("camp-category-input")?.value || "Engagement").trim();
+        const title = String(document.getElementById("camp-title-input")?.value || "").trim();
+        const url = String(document.getElementById("camp-url-input")?.value || "").trim();
+        const instructions = String(document.getElementById("camp-instructions-input")?.value || "").trim();
+        const rewardLkr = Number(document.getElementById("camp-reward-input")?.value);
+        const totalSlots = Number(document.getElementById("camp-slots-input")?.value);
+
+        if (!title || !instructions || rewardLkr < 1 || totalSlots < 1) {
+          showToast("Please fill in title, instructions, reward, and slots.", "error");
+          return;
+        }
+
+        state.tasks.unshift({
+          id: "task_adv_" + Date.now(),
+          platform,
+          category: category || "Engagement",
+          title,
+          url,
+          instructions,
+          rewardLkr,
+          totalSlots,
+          usedSlots: 0,
+          active: true
+        });
+
+        event.target.reset();
+        document.getElementById("camp-reward-input").value = "25";
+        document.getElementById("camp-slots-input").value = "20";
+        updateCampaignEstimate();
+
+        saveState();
+        renderAll();
+        showToast("Campaign published to Active Micro-Tasks!", "success");
+      }
+
+      function approveProof(proofId) {
+        requireVerifiedAdmin(() => {
+          const proof = state.proofs.find((p) => p.id === proofId);
+          if (!proof || proof.status !== "PENDING") return;
+
+          proof.status = "APPROVED";
+          state.worker.balanceLkr = Number((Number(state.worker.balanceLkr || 0) + Number(proof.rewardLkr || 0)).toFixed(2));
+          appendAuditLog(`Approved proof ${proofId} (+${formatLkr(proof.rewardLkr)})`);
+          saveState();
+          renderAll();
+          showToast(`Proof approved! Credited ${formatLkr(proof.rewardLkr)} to Available Balance.`, "success");
+        });
+      }
+
+      function rejectProof(proofId) {
+        requireVerifiedAdmin(() => {
+          const proof = state.proofs.find((p) => p.id === proofId);
+          if (!proof || proof.status !== "PENDING") return;
+
+          proof.status = "REJECTED";
+          const task = state.tasks.find((t) => t.id === proof.taskId);
+          if (task && Number(task.usedSlots || 0) > 0) {
+            task.usedSlots = Number(task.usedSlots) - 1;
+          }
+          appendAuditLog(`Rejected proof ${proofId}`);
+          saveState();
+          renderAll();
+          showToast("Proof marked REJECTED and slot restored.", "info");
+        });
+      }
+
+      function approveDeposit(depositId) {
+        requireVerifiedAdmin(() => {
+          const dep = state.deposits.find((d) => d.id === depositId);
+          if (!dep) return;
+
+          dep.status = "APPROVED";
+          state.advertiser.activated = true;
+          appendAuditLog(`Approved deposit ${depositId} (${formatLkr(dep.amountLkr)})`);
+          saveState();
+          renderAll();
+          showToast(`Deposit ${formatLkr(dep.amountLkr)} approved and Advertiser activated.`, "success");
+        });
+      }
+
+      function rejectDeposit(depositId) {
+        requireVerifiedAdmin(() => {
+          const dep = state.deposits.find((d) => d.id === depositId);
+          if (!dep) return;
+
+          dep.status = "REJECTED";
+          appendAuditLog(`Rejected deposit ${depositId} (${formatLkr(dep.amountLkr)})`);
+          saveState();
+          renderAll();
+          showToast(`Deposit ${formatLkr(dep.amountLkr)} marked REJECTED.`, "info");
+        });
+      }
+
+      function handleAdminCreateTask(event) {
+        event.preventDefault();
+        requireVerifiedAdmin(() => {
+          const platform = String(document.getElementById("adm-new-platform")?.value || "YouTube");
+          const category = String(document.getElementById("adm-new-category")?.value || "Engagement").trim();
+          const rewardLkr = Number(document.getElementById("adm-new-reward")?.value);
+          const totalSlots = Number(document.getElementById("adm-new-slots")?.value);
+          const url = String(document.getElementById("adm-new-url")?.value || "").trim();
+          const title = String(document.getElementById("adm-new-title")?.value || "").trim();
+          const instructions = String(document.getElementById("adm-new-instructions")?.value || "").trim();
+
+          if (!title || !instructions || rewardLkr < 1 || totalSlots < 1) {
+            showToast("Please complete all required task fields.", "error");
+            return;
+          }
+
+          state.tasks.unshift({
+            id: "task_adm_" + Date.now(),
+            platform,
+            category: category || "Engagement",
+            title,
+            url,
+            instructions,
+            rewardLkr,
+            totalSlots,
+            usedSlots: 0,
+            active: true
+          });
+
+          event.target.reset();
+          document.getElementById("adm-new-reward").value = "25";
+          document.getElementById("adm-new-slots").value = "30";
+          appendAuditLog(`Created task: ${title}`);
+          saveState();
+          renderAll();
+          showToast("New micro-task created.", "success");
+        });
+      }
+
+      function toggleAdminTaskActive(taskId) {
+        requireVerifiedAdmin(() => {
+          const task = state.tasks.find((t) => t.id === taskId);
+          if (!task) return;
+          task.active = task.active === false ? true : false;
+          appendAuditLog(`${task.active ? "Activated" : "Paused"} task: ${task.title}`);
+          saveState();
+          renderAll();
+          showToast(task.active ? "Task activated." : "Task paused.", "info");
+        });
+      }
+
+      function deleteAdminTask(taskId) {
+        requireVerifiedAdmin(() => {
+          const task = state.tasks.find((t) => t.id === taskId);
+          state.tasks = state.tasks.filter((t) => t.id !== taskId);
+          appendAuditLog(`Deleted task: ${task ? task.title : taskId}`);
+          saveState();
+          renderAll();
+          showToast("Task deleted.", "info");
+        });
+      }
+
+      function handleSaveLiveSettings(event) {
+        event.preventDefault();
+        requireVerifiedAdmin(() => {
+          const whatsappNumber = String(document.getElementById("cfg-whatsapp-input")?.value || "").trim() || DEFAULT_SETTINGS.whatsappNumber;
+          const activationMinLkr = Math.max(100, Number(document.getElementById("cfg-activation-input")?.value) || DEFAULT_SETTINGS.activationMinLkr);
+          const platformFeePct = Math.max(0, Math.min(80, Number(document.getElementById("cfg-fee-input")?.value) || DEFAULT_SETTINGS.platformFeePct));
+          const minWithdrawLkr = Math.max(50, Number(document.getElementById("cfg-minwd-input")?.value) || DEFAULT_SETTINGS.minWithdrawLkr);
+          const noticeSi = String(document.getElementById("cfg-notice-si-input")?.value || "").trim() || DEFAULT_SETTINGS.noticeSi;
+          const noticeEn = String(document.getElementById("cfg-notice-en-input")?.value || "").trim() || DEFAULT_SETTINGS.noticeEn;
+
+          state.settings = {
+            whatsappNumber,
+            activationMinLkr,
+            platformFeePct,
+            minWithdrawLkr,
+            noticeSi,
+            noticeEn
+          };
+
+          appendAuditLog(`Updated live site settings (Act: ${activationMinLkr}, Fee: ${platformFeePct}%, MinWD: ${minWithdrawLkr})`);
+          saveState();
+          renderAll();
+          showToast("Live site settings saved and synced.", "success");
+        });
+      }
+
+      function handleResetDefaultSettings() {
+        requireVerifiedAdmin(() => {
+          state.settings = { ...DEFAULT_SETTINGS };
+          appendAuditLog("Reset site settings to defaults");
+          saveState();
+          renderAll();
+          showToast("Restored default Sinhala/English package notices and rules.", "info");
+        });
+      }
+
+      function renderHeaderAndBadges() {
+        const walletText = document.getElementById("header-wallet-text");
+        if (walletText) walletText.textContent = formatLkr(isSignedIn() ? state.worker.balanceLkr : 0);
+
+        const cloudDot = document.getElementById("cloud-dot");
+        if (cloudDot) {
+          cloudDot.className = cloudConnected && isSignedIn()
+            ? "w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white"
+            : "w-2 h-2 rounded-full bg-amber-400 ring-2 ring-white";
+        }
+
+        const pendingCount = isAdminTabVisible()
+          ? state.proofs.filter((p) => p.status === "PENDING").length +
+            state.deposits.filter((d) => d.status === "PENDING").length
+          : 0;
+
+        ["desk-admin-badge", "mob-admin-badge"].forEach((id) => {
+          const badge = document.getElementById(id);
+          if (!badge) return;
+          if (pendingCount > 0) {
+            badge.textContent = String(pendingCount);
+            badge.classList.remove("hidden");
+          } else {
+            badge.classList.add("hidden");
+          }
+        });
+      }
+
+      function renderWorkerHub() {
+        if (!isSignedIn()) return;
+        const minWithdraw = Math.max(1, Number(state.settings.minWithdrawLkr) || 500);
+        const pendingSum = state.proofs
+          .filter((p) => p.workerId === state.worker.id && p.status === "PENDING")
+          .reduce((acc, p) => acc + (Number(p.rewardLkr) || 0), 0);
+
+        const availEl = document.getElementById("worker-available-lkr");
+        const pendEl = document.getElementById("worker-pending-lkr");
+        const minEl = document.getElementById("worker-minwd-lkr");
+        const wdMinLabel = document.getElementById("wd-min-label");
+
+        if (availEl) availEl.textContent = formatLkr(state.worker.balanceLkr);
+        if (pendEl) pendEl.textContent = formatLkr(pendingSum);
+        if (minEl) minEl.textContent = formatWholeLkr(minWithdraw);
+        if (wdMinLabel) wdMinLabel.textContent = formatWholeLkr(minWithdraw);
+
+        document.querySelectorAll(".cat-filter-btn").forEach((btn) => {
+          const cat = btn.getAttribute("data-category");
+          btn.className = cat === activeCategory
+            ? "cat-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-[#0F172A] text-white transition-colors flex items-center gap-1.5"
+            : "cat-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors flex items-center gap-1.5";
+        });
+
+        const q = searchQuery.trim().toLowerCase();
+        const filteredTasks = state.tasks.filter((t) => {
+          if (t.active === false) return false;
+          const catMatch = activeCategory === "ALL" || t.platform === activeCategory;
+          const textMatch = !q ||
+            String(t.title || "").toLowerCase().includes(q) ||
+            String(t.instructions || "").toLowerCase().includes(q) ||
+            String(t.category || "").toLowerCase().includes(q);
+          return catMatch && textMatch;
+        });
+
+        const countEl = document.getElementById("active-tasks-count");
+        if (countEl) countEl.textContent = `${filteredTasks.length} tasks`;
+
+        const grid = document.getElementById("worker-tasks-grid");
+        if (grid) {
+          grid.innerHTML = "";
+          if (filteredTasks.length === 0) {
+            const emptyCard = document.createElement("div");
+            emptyCard.className = "col-span-full bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-3";
+            emptyCard.innerHTML = `<p class="text-sm font-semibold text-slate-600">No active micro-tasks match your current filter.</p>`;
+
+            const btnWrap = document.createElement("div");
+            btnWrap.className = "flex items-center justify-center gap-2 flex-wrap";
+
+            const sampleBtn = document.createElement("button");
+            sampleBtn.type = "button";
+            sampleBtn.className = "px-4 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-slate-950 text-xs sm:text-sm font-extrabold";
+            sampleBtn.textContent = "Load Sample Tasks";
+            sampleBtn.addEventListener("click", loadSampleTasks);
+
+            const proofBtn = document.createElement("button");
+            proofBtn.type = "button";
+            proofBtn.className = "px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold";
+            proofBtn.textContent = "+ Add Proof";
+            proofBtn.addEventListener("click", () => openProofFormForTask(""));
+
+            btnWrap.appendChild(sampleBtn);
+            btnWrap.appendChild(proofBtn);
+            emptyCard.appendChild(btnWrap);
+            grid.appendChild(emptyCard);
+          } else {
+            filteredTasks.forEach((task) => {
+              const remaining = Math.max(0, Number(task.totalSlots) - Number(task.usedSlots || 0));
+              const existingProof = state.proofs.find(
+                (p) => p.taskId === task.id && p.workerId === state.worker.id
+              );
+
+              const card = document.createElement("article");
+              card.className = "bg-white rounded-2xl border border-slate-200 hover:border-emerald-300 p-4 flex flex-col justify-between gap-3 transition-colors";
+
+              const platColor = task.platform === "YouTube"
+                ? "bg-red-50 text-red-700 border-red-200"
+                : task.platform === "Facebook"
+                  ? "bg-blue-50 text-blue-700 border-blue-200"
+                  : "bg-emerald-50 text-emerald-700 border-emerald-200";
+
+              const topDiv = document.createElement("div");
+              topDiv.className = "space-y-2";
+              topDiv.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${platColor}">${escapeHtml(task.platform)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">${escapeHtml(task.category)}</span>
+                  </div>
+                  <span class="text-sm font-extrabold text-emerald-700 tabular-nums">+LKR ${Number(task.rewardLkr).toFixed(0)}</span>
+                </div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${escapeHtml(task.title)}</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(task.instructions)}</p>
+              `;
+
+              const bottomDiv = document.createElement("div");
+              bottomDiv.className = "pt-3 border-t border-slate-100 flex items-center justify-between gap-2";
+
+              const slotSpan = document.createElement("span");
+              slotSpan.className = "text-xs text-slate-500 tabular-nums";
+              slotSpan.innerHTML = `<strong class="text-slate-800">${remaining}</strong> / ${Number(task.totalSlots)} slots left`;
+
+              bottomDiv.appendChild(slotSpan);
+
+              if (existingProof) {
+                const statusBadge = document.createElement("span");
+                const badgeStyle = existingProof.status === "APPROVED"
+                  ? "bg-emerald-100 text-emerald-800"
+                  : existingProof.status === "REJECTED"
+                    ? "bg-rose-100 text-rose-800"
+                    : "bg-amber-100 text-amber-800";
+                statusBadge.className = `px-3 py-1.5 rounded-xl text-xs font-bold ${badgeStyle}`;
+                statusBadge.textContent = existingProof.status;
+                bottomDiv.appendChild(statusBadge);
+              } else if (remaining <= 0) {
+                const fullBadge = document.createElement("span");
+                fullBadge.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-500";
+                fullBadge.textContent = "Slots Full";
+                bottomDiv.appendChild(fullBadge);
+              } else {
+                const actionBtn = document.createElement("button");
+                actionBtn.type = "button";
+                actionBtn.className = "px-3.5 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-slate-950 text-xs font-extrabold transition-colors";
+                actionBtn.textContent = "Submit Proof";
+                actionBtn.addEventListener("click", (e) => {
+                  e.stopPropagation();
+                  openProofFormForTask(task.id);
+                });
+                bottomDiv.appendChild(actionBtn);
+              }
+
+              card.addEventListener("click", () => {
+                if (!existingProof && remaining > 0) {
+                  openProofFormForTask(task.id);
+                }
+              });
+
+              card.appendChild(topDiv);
+              card.appendChild(bottomDiv);
+              grid.appendChild(card);
+            });
+          }
+        }
+
+        const proofsList = document.getElementById("worker-proofs-list");
+        if (proofsList) {
+          const myProofs = state.proofs.filter((p) => p.workerId === state.worker.id);
+          if (myProofs.length === 0) {
+            proofsList.innerHTML = `<p class="text-xs text-slate-500 py-2">No proofs submitted yet. Tap "+ Add Proof" or "Submit Proof" on any task above.</p>`;
+          } else {
+            proofsList.innerHTML = myProofs.map((p) => {
+              const badgeClass = p.status === "APPROVED"
+                ? "bg-emerald-100 text-emerald-800"
+                : p.status === "REJECTED"
+                  ? "bg-rose-100 text-rose-800"
+                  : "bg-amber-100 text-amber-800";
+              return `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <div class="space-y-0.5">
+                    <div class="font-bold text-slate-900">${escapeHtml(p.taskTitle)}</div>
+                    <div class="text-slate-600">Profile/Channel: <strong>${escapeHtml(p.handle)}</strong> &bull; Link: <span class="font-semibold text-slate-800">${escapeHtml(p.proofLink)}</span></div>
+                    ${p.screenshotName ? `<div class="text-emerald-700 font-semibold">Screenshot: ${escapeHtml(p.screenshotName)}</div>` : ""}
+                    ${p.notes ? `<div class="text-slate-500">Notes: ${escapeHtml(p.notes)}</div>` : ""}
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="font-extrabold text-slate-900 tabular-nums">+LKR ${Number(p.rewardLkr || 0).toFixed(0)}</span>
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeClass}">${escapeHtml(p.status)}</span>
+                  </div>
+                </div>
+              `;
+            }).join("");
+          }
+        }
+
+        const wdList = document.getElementById("worker-withdrawals-list");
+        if (wdList) {
+          if (state.withdrawals.length === 0) {
+            wdList.innerHTML = `<p class="text-xs text-slate-400">No withdrawal requests submitted yet.</p>`;
+          } else {
+            wdList.innerHTML = state.withdrawals.map((w) => {
+              const badgeClass = w.status === "PAID"
+                ? "bg-emerald-100 text-emerald-800"
+                : w.status === "REJECTED"
+                  ? "bg-rose-100 text-rose-800"
+                  : "bg-amber-100 text-amber-800";
+              return `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <div class="font-bold text-slate-900 tabular-nums">${formatLkr(w.amountLkr)} <span class="font-medium text-slate-500">(${escapeHtml(w.method)})</span></div>
+                    <div class="text-[11px] text-slate-500">${escapeHtml(w.account)}</div>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeClass}">${escapeHtml(w.status)}</span>
+                </div>
+              `;
+            }).join("");
+          }
+        }
+
+        populateProofTaskSelect(document.getElementById("inline-proof-task-select"), activeProofTaskId);
+        populateProofTaskSelect(document.getElementById("modal-proof-task-select"), activeProofTaskId);
+        const curSelId = document.getElementById("inline-proof-task-select")?.value || document.getElementById("modal-proof-task-select")?.value || "";
+        updateProofTargetPreview(curSelId);
+      }
+
+      function renderAdvertiserHub() {
+        if (!isSignedIn()) return;
+        const minActivation = Math.max(100, Number(state.settings.activationMinLkr) || 5000);
+        const feePct = Math.max(0, Number(state.settings.platformFeePct) || 20);
+        const minFormatted = formatWholeLkr(minActivation);
+
+        const walletEl = document.getElementById("adv-wallet-lkr");
+        const minEl = document.getElementById("adv-min-lkr");
+        const feeEl = document.getElementById("adv-fee-pct");
+        const descMin1 = document.getElementById("adv-desc-min");
+        const descMin2 = document.getElementById("adv-desc-min-2");
+        const descFee = document.getElementById("adv-desc-fee");
+        const depMinLabel = document.getElementById("adv-dep-min-label");
+        const depAmtLabel = document.getElementById("adv-dep-amount-label");
+        const depAmtInput = document.getElementById("adv-dep-amount");
+
+        if (walletEl) walletEl.textContent = formatLkr(state.advertiser.walletLkr);
+        if (minEl) minEl.textContent = minFormatted;
+        if (feeEl) feeEl.textContent = `${feePct}%`;
+        if (descMin1) descMin1.textContent = minFormatted;
+        if (descMin2) descMin2.textContent = minFormatted;
+        if (descFee) descFee.textContent = `${feePct}%`;
+        if (depMinLabel) depMinLabel.textContent = minFormatted;
+        if (depAmtLabel) depAmtLabel.textContent = `Amount (LKR) — Min ${minFormatted}`;
+        if (depAmtInput) {
+          depAmtInput.min = String(minActivation);
+          if (document.activeElement !== depAmtInput && Number(depAmtInput.value) < minActivation) {
+            depAmtInput.value = String(minActivation);
+          }
+        }
+
+        const noticeSiEl = document.getElementById("adv-notice-si");
+        const noticeEnEl = document.getElementById("adv-notice-en");
+        if (noticeSiEl) noticeSiEl.textContent = state.settings.noticeSi || DEFAULT_SETTINGS.noticeSi;
+        if (noticeEnEl) noticeEnEl.textContent = state.settings.noticeEn || DEFAULT_SETTINGS.noticeEn;
+
+        const actBadge = document.getElementById("adv-activation-badge");
+        const gateLabel = document.getElementById("adv-gate-label");
+        const publishBtn = document.getElementById("camp-publish-btn");
+        const fieldset = document.getElementById("adv-campaign-fieldset");
+
+        if (state.advertiser.activated) {
+          if (fieldset) fieldset.disabled = false;
+          if (actBadge) {
+            actBadge.textContent = `Activated (${minFormatted}+)`;
+            actBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+          }
+          if (gateLabel) {
+            gateLabel.textContent = "Ready to Publish";
+            gateLabel.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+          }
+          if (publishBtn) {
+            publishBtn.disabled = false;
+            publishBtn.textContent = "Publish Task to Active Micro-Tasks";
+            publishBtn.className = "w-full py-2.5 px-4 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-slate-950 text-sm font-extrabold transition-colors";
+          }
+        } else {
+          if (fieldset) fieldset.disabled = true;
+          if (actBadge) {
+            actBadge.textContent = `Activation Pending (${minFormatted})`;
+            actBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800";
+          }
+          if (gateLabel) {
+            gateLabel.textContent = `Locked — Complete ${minFormatted} Activation First`;
+            gateLabel.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800";
+          }
+          if (publishBtn) {
+            publishBtn.disabled = true;
+            publishBtn.textContent = `Locked — Pay ${minFormatted} to Publish`;
+            publishBtn.className = "w-full py-2.5 px-4 rounded-xl bg-slate-200 text-slate-500 text-sm font-extrabold cursor-not-allowed transition-colors";
+          }
+        }
+
+        updateCampaignEstimate();
+
+        const depList = document.getElementById("adv-deposits-list");
+        if (depList) {
+          if (state.deposits.length === 0) {
+            depList.innerHTML = `<p class="text-xs text-slate-400">No deposits submitted yet.</p>`;
+          } else {
+            depList.innerHTML = state.deposits.map((d) => {
+              const stClass = d.status === "APPROVED"
+                ? "bg-emerald-100 text-emerald-800"
+                : d.status === "REJECTED"
+                  ? "bg-rose-100 text-rose-800"
+                  : "bg-amber-100 text-amber-800";
+              return `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <div class="font-bold text-slate-900 tabular-nums">${formatLkr(d.amountLkr)} <span class="font-medium text-slate-500">(${escapeHtml(d.method)})</span></div>
+                    ${d.notes ? `<div class="text-[11px] text-slate-500">${escapeHtml(d.notes)}</div>` : ""}
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${stClass}">${escapeHtml(d.status)}</span>
+                </div>
+              `;
+            }).join("");
+          }
+        }
+
+        const campList = document.getElementById("adv-campaigns-list");
+        if (campList) {
+          const advTasks = state.tasks.filter((t) => String(t.id || "").startsWith("task_adv_"));
+          if (advTasks.length === 0) {
+            campList.innerHTML = `<p class="text-xs text-slate-400">No advertiser campaigns published yet.</p>`;
+          } else {
+            campList.innerHTML = advTasks.map((t) => {
+              const left = Math.max(0, Number(t.totalSlots) - Number(t.usedSlots || 0));
+              return `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <div class="font-bold text-slate-900">${escapeHtml(t.title)}</div>
+                    <div class="text-slate-500">${escapeHtml(t.platform)} &bull; ${left}/${Number(t.totalSlots)} slots left</div>
+                  </div>
+                  <span class="font-extrabold text-emerald-700 tabular-nums">+LKR ${Number(t.rewardLkr).toFixed(0)}</span>
+                </div>
+              `;
+            }).join("");
+          }
+        }
+      }
+
+      function renderAdminHub() {
+        if (!isAdminTabVisible()) return;
+
+        const unlocked = hasValidAdminPinSession();
+        const sessionBadge = document.getElementById("admin-session-status-badge");
+        const lockToggleBtn = document.getElementById("admin-lock-toggle-btn");
+        if (sessionBadge) {
+          if (unlocked) {
+            const secLeft = Math.max(1, Math.ceil((adminPinVerifiedUntil - Date.now()) / 1000));
+            sessionBadge.textContent = `PIN Unlocked (${secLeft}s left)`;
+            sessionBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
+          } else {
+            sessionBadge.textContent = "PIN Locked";
+            sessionBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30";
+          }
+        }
+        if (lockToggleBtn) {
+          lockToggleBtn.textContent = unlocked ? "Lock Admin PIN Now" : "Unlock with PIN";
+        }
+
+        const pendingProofs = state.proofs.filter((p) => p.status === "PENDING");
+        const badge = document.getElementById("admin-pending-proofs-badge");
+        if (badge) badge.textContent = `${pendingProofs.length} Pending`;
+
+        const proofsBox = document.getElementById("admin-proofs-list");
+        if (proofsBox) {
+          if (state.proofs.length === 0) {
+            proofsBox.innerHTML = `<p class="text-xs text-slate-500">No worker proofs submitted yet.</p>`;
+          } else {
+            proofsBox.innerHTML = "";
+            state.proofs.forEach((p) => {
+              const row = document.createElement("div");
+              row.className = "p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs";
+
+              const stClass = p.status === "APPROVED"
+                ? "bg-emerald-100 text-emerald-800"
+                : p.status === "REJECTED"
+                  ? "bg-rose-100 text-rose-800"
+                  : "bg-amber-100 text-amber-800";
+
+              row.innerHTML = `
+                <div class="space-y-0.5">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-bold text-slate-900">${escapeHtml(p.taskTitle)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${stClass}">${escapeHtml(p.status)}</span>
+                  </div>
+                  <div class="text-slate-600">Profile: <strong>${escapeHtml(p.handle)}</strong> &bull; Link: <strong>${escapeHtml(p.proofLink)}</strong> &bull; Reward: <strong class="text-emerald-700">${formatLkr(p.rewardLkr)}</strong></div>
+                  ${p.screenshotName ? `<div class="text-emerald-700 font-semibold">Screenshot: ${escapeHtml(p.screenshotName)}</div>` : ""}
+                  ${p.notes ? `<div class="text-slate-500">Notes: ${escapeHtml(p.notes)}</div>` : ""}
+                </div>
+              `;
+
+              if (p.status === "PENDING") {
+                const actions = document.createElement("div");
+                actions.className = "flex items-center gap-2 shrink-0";
+
+                const appBtn = document.createElement("button");
+                appBtn.type = "button";
+                appBtn.className = "px-3.5 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-slate-950 font-extrabold";
+                appBtn.textContent = "Approve";
+                appBtn.addEventListener("click", () => approveProof(p.id));
+
+                const rejBtn = document.createElement("button");
+                rejBtn.type = "button";
+                rejBtn.className = "px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold";
+                rejBtn.textContent = "Reject";
+                rejBtn.addEventListener("click", () => rejectProof(p.id));
+
+                actions.appendChild(appBtn);
+                actions.appendChild(rejBtn);
+                row.appendChild(actions);
+              }
+
+              proofsBox.appendChild(row);
+            });
+          }
+        }
+
+        const depBox = document.getElementById("admin-deposits-list");
+        if (depBox) {
+          if (state.deposits.length === 0) {
+            depBox.innerHTML = `<p class="text-xs text-slate-500">No deposits submitted yet.</p>`;
+          } else {
+            depBox.innerHTML = "";
+            state.deposits.forEach((d) => {
+              const row = document.createElement("div");
+              row.className = "p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs";
+
+              const stClass = d.status === "APPROVED"
+                ? "bg-emerald-100 text-emerald-800"
+                : d.status === "REJECTED"
+                  ? "bg-rose-100 text-rose-800"
+                  : "bg-amber-100 text-amber-800";
+
+              row.innerHTML = `
+                <div>
+                  <div class="font-bold text-slate-900 tabular-nums">${formatLkr(d.amountLkr)} <span class="font-medium text-slate-500">(${escapeHtml(d.method)})</span></div>
+                  ${d.notes ? `<div class="text-[11px] text-slate-500">${escapeHtml(d.notes)}</div>` : ""}
+                </div>
+              `;
+
+              const right = document.createElement("div");
+              right.className = "flex items-center gap-2 shrink-0";
+
+              const pill = document.createElement("span");
+              pill.className = `px-2.5 py-1 rounded-full text-[11px] font-bold ${stClass}`;
+              pill.textContent = d.status;
+              right.appendChild(pill);
+
+              if (d.status !== "APPROVED") {
+                const appBtn = document.createElement("button");
+                appBtn.type = "button";
+                appBtn.className = "px-3 py-1.5 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-slate-950 font-extrabold";
+                appBtn.textContent = "Approve";
+                appBtn.addEventListener("click", () => approveDeposit(d.id));
+                right.appendChild(appBtn);
+              }
+
+              if (d.status !== "REJECTED") {
+                const rejBtn = document.createElement("button");
+                rejBtn.type = "button";
+                rejBtn.className = "px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold";
+                rejBtn.textContent = "Reject";
+                rejBtn.addEventListener("click", () => rejectDeposit(d.id));
+                right.appendChild(rejBtn);
+              }
+
+              row.appendChild(right);
+              depBox.appendChild(row);
+            });
+          }
+        }
+
+        const tasksBox = document.getElementById("admin-tasks-list");
+        if (tasksBox) {
+          if (state.tasks.length === 0) {
+            tasksBox.innerHTML = `<p class="text-xs text-slate-500">No tasks in catalog.</p>`;
+          } else {
+            tasksBox.innerHTML = "";
+            state.tasks.forEach((t) => {
+              const isActive = t.active !== false;
+              const row = document.createElement("div");
+              row.className = "p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs";
+
+              row.innerHTML = `
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-bold text-slate-900">${escapeHtml(t.title)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isActive ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}">${isActive ? "ACTIVE" : "PAUSED"}</span>
+                  </div>
+                  <div class="text-slate-500">${escapeHtml(t.platform)} &bull; Reward: <strong>${formatLkr(t.rewardLkr)}</strong> &bull; Used: ${Number(t.usedSlots || 0)}/${Number(t.totalSlots)}</div>
+                </div>
+              `;
+
+              const btns = document.createElement("div");
+              btns.className = "flex items-center gap-2 shrink-0";
+
+              const toggleBtn = document.createElement("button");
+              toggleBtn.type = "button";
+              toggleBtn.className = "px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-bold";
+              toggleBtn.textContent = isActive ? "Pause" : "Activate";
+              toggleBtn.addEventListener("click", () => toggleAdminTaskActive(t.id));
+
+              const delBtn = document.createElement("button");
+              delBtn.type = "button";
+              delBtn.className = "px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold";
+              delBtn.textContent = "Delete";
+              delBtn.addEventListener("click", () => deleteAdminTask(t.id));
+
+              btns.appendChild(toggleBtn);
+              btns.appendChild(delBtn);
+              row.appendChild(btns);
+              tasksBox.appendChild(row);
+            });
+          }
+        }
+
+        const waEl = document.getElementById("cfg-whatsapp-input");
+        const actEl = document.getElementById("cfg-activation-input");
+        const feeEl = document.getElementById("cfg-fee-input");
+        const wdEl = document.getElementById("cfg-minwd-input");
+        const siEl = document.getElementById("cfg-notice-si-input");
+        const enEl = document.getElementById("cfg-notice-en-input");
+
+        if (waEl && document.activeElement !== waEl) waEl.value = state.settings.whatsappNumber || DEFAULT_SETTINGS.whatsappNumber;
+        if (actEl && document.activeElement !== actEl) actEl.value = String(state.settings.activationMinLkr ?? DEFAULT_SETTINGS.activationMinLkr);
+        if (feeEl && document.activeElement !== feeEl) feeEl.value = String(state.settings.platformFeePct ?? DEFAULT_SETTINGS.platformFeePct);
+        if (wdEl && document.activeElement !== wdEl) wdEl.value = String(state.settings.minWithdrawLkr ?? DEFAULT_SETTINGS.minWithdrawLkr);
+        if (siEl && document.activeElement !== siEl) siEl.value = state.settings.noticeSi || DEFAULT_SETTINGS.noticeSi;
+        if (enEl && document.activeElement !== enEl) enEl.value = state.settings.noticeEn || DEFAULT_SETTINGS.noticeEn;
+
+        const auditBox = document.getElementById("admin-audit-list");
+        if (auditBox) {
+          const logs = Array.isArray(state.adminAuditLogs) ? state.adminAuditLogs : [];
+          if (logs.length === 0) {
+            auditBox.innerHTML = `<p class="text-slate-400">No admin security actions recorded yet.</p>`;
+          } else {
+            auditBox.innerHTML = logs.slice(0, 12).map((item) => `
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                <span class="font-semibold text-slate-800">${escapeHtml(item.action)}</span>
+                <span class="text-[11px] text-slate-500 shrink-0">${escapeHtml(String(item.at || "").replace("T", " ").slice(0, 19))}</span>
+              </div>
+            `).join("");
+          }
+        }
+      }
+
+      function renderAll() {
+        syncAdminVisibility();
+        renderHeaderAndBadges();
+        if (!isSignedIn()) return;
+        renderWorkerHub();
+        renderAdvertiserHub();
+        renderAdminHub();
+      }
+
+      function bindEvents() {
+        document.getElementById("header-brand-btn")?.addEventListener("click", () => switchHub("worker"));
+        document.getElementById("header-wallet-btn")?.addEventListener("click", () => switchHub("worker"));
+
+        document.getElementById("desk-tab-worker")?.addEventListener("click", () => switchHub("worker"));
+        document.getElementById("desk-tab-advertiser")?.addEventListener("click", () => switchHub("advertiser"));
+        document.getElementById("desk-tab-admin")?.addEventListener("click", () => switchHub("admin"));
+
+        document.getElementById("mob-tab-worker")?.addEventListener("click", () => switchHub("worker"));
+        document.getElementById("mob-tab-advertiser")?.addEventListener("click", () => switchHub("advertiser"));
+        document.getElementById("mob-tab-admin")?.addEventListener("click", () => switchHub("admin"));
+
+        document.getElementById("gate-auth-form")?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const email = String(document.getElementById("gate-email-input")?.value || "").trim().toLowerCase();
+          const password = String(document.getElementById("gate-password-input")?.value || "");
+          try {
+            await signInWithEmailAndPassword(auth, email, password);
+            showToast("Signed in successfully!", "success");
+          } catch (err) {
+            showToast(err?.message || "Sign in failed.", "error");
+          }
+        });
+
+        document.getElementById("gate-register-btn")?.addEventListener("click", async () => {
+          const email = String(document.getElementById("gate-email-input")?.value || "").trim().toLowerCase();
+          const password = String(document.getElementById("gate-password-input")?.value || "");
+          if (!email || password.length < 6) {
+            showToast("Enter a valid email and 6+ character password.", "error");
+            return;
+          }
+          try {
+            await createUserWithEmailAndPassword(auth, email, password);
+            showToast("Account created and signed in!", "success");
+          } catch (err) {
+            showToast(err?.message || "Account creation failed.", "error");
+          }
+        });
+
+        const openAuthModal = () => {
+          if (!isSignedIn()) {
+            document.getElementById("gate-email-input")?.focus();
+            showToast("Please Sign In using the form on screen.", "info");
+            return;
+          }
+          document.getElementById("auth-modal")?.classList.remove("hidden");
+        };
+        const closeAuthModal = () => document.getElementById("auth-modal")?.classList.add("hidden");
+        document.getElementById("header-auth-btn")?.addEventListener("click", openAuthModal);
+        document.getElementById("close-auth-modal-btn")?.addEventListener("click", closeAuthModal);
+
+        document.getElementById("auth-signout-btn")?.addEventListener("click", async () => {
+          try {
+            adminPinVerifiedUntil = 0;
+            pendingAdminActionCallback = null;
+            await signOut(auth);
+            closeAuthModal();
+            showToast("Signed out.", "info");
+          } catch (err) {
+            showToast(err?.message || "Sign out failed.", "error");
+          }
+        });
+
+        // PIN modal handlers
+        document.getElementById("close-pin-modal-btn")?.addEventListener("click", () => closePinModal(true));
+        document.getElementById("cancel-pin-modal-btn")?.addEventListener("click", () => closePinModal(true));
+
+        document.getElementById("admin-pin-form")?.addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (!isSignedIn() || !isAuthorizedAdminEmail()) {
+            closePinModal(true);
+            showToast("Access Denied: Admin email required.", "error");
+            return;
+          }
+          if (Date.now() < pinLockoutUntil) {
+            const secLeft = Math.ceil((pinLockoutUntil - Date.now()) / 1000);
+            showToast(`Locked for ${secLeft}s due to wrong PIN attempts.`, "error");
+            return;
+          }
+
+          const enteredPin = String(document.getElementById("admin-pin-input")?.value || "").trim();
+          if (enteredPin !== ADMIN_PIN) {
+            failedPinAttempts += 1;
+            if (failedPinAttempts >= MAX_PIN_ATTEMPTS) {
+              pinLockoutUntil = Date.now() + PIN_LOCKOUT_MS;
+              failedPinAttempts = 0;
+              closePinModal(true);
+              showToast("Wrong PIN 3 times. Admin PIN locked for 60 seconds.", "error");
+            } else {
+              showToast(`Wrong PIN (${failedPinAttempts}/${MAX_PIN_ATTEMPTS}).`, "error");
+            }
+            return;
+          }
+
+          failedPinAttempts = 0;
+          adminPinVerifiedUntil = Date.now() + ADMIN_SESSION_MS;
+          const callback = pendingAdminActionCallback;
+          pendingAdminActionCallback = null;
+          closePinModal(false);
+          renderAdminHub();
+          showToast("Admin PIN verified (5-min session).", "success");
+          if (typeof callback === "function") {
+            callback();
+          }
+        });
+
+        document.getElementById("admin-lock-toggle-btn")?.addEventListener("click", () => {
+          if (hasValidAdminPinSession()) {
+            adminPinVerifiedUntil = 0;
+            renderAdminHub();
+            showToast("Admin PIN session locked.", "info");
+          } else {
+            openPinModal(null);
+          }
+        });
+
+        const openPwaGuide = () => document.getElementById("pwa-guide-modal")?.classList.remove("hidden");
+        const closePwaGuide = () => document.getElementById("pwa-guide-modal")?.classList.add("hidden");
+        document.getElementById("header-pwa-btn")?.addEventListener("click", openPwaGuide);
+        document.getElementById("banner-guide-btn")?.addEventListener("click", openPwaGuide);
+        document.getElementById("close-pwa-modal-btn")?.addEventListener("click", closePwaGuide);
+        document.getElementById("done-pwa-modal-btn")?.addEventListener("click", closePwaGuide);
+
+        const openQuickSync = () => {
+          const summary = document.getElementById("quick-sync-summary");
+          if (summary) {
+            summary.innerHTML = `
+              <div><strong>Firebase Project:</strong> task-pulse-2cfa1</div>
+              <div><strong>Firestore Status:</strong> ${cloudConnected && isSignedIn() ? "Connected & Synced" : "Signed out / Offline"}</div>
+              <div><strong>Auth User:</strong> ${escapeHtml(currentUser ? currentUser.email : "Not signed in")}</div>
+              <div><strong>Advertiser Activation:</strong> ${escapeHtml(formatWholeLkr(state.settings.activationMinLkr))} (${escapeHtml(state.settings.platformFeePct)}% fee)</div>
+            `;
+          }
+          document.getElementById("quick-sync-modal")?.classList.remove("hidden");
+        };
+        const closeQuickSync = () => document.getElementById("quick-sync-modal")?.classList.add("hidden");
+        document.getElementById("header-cloud-btn")?.addEventListener("click", openQuickSync);
+        document.getElementById("banner-sync-btn")?.addEventListener("click", openQuickSync);
+        document.getElementById("close-sync-modal-btn")?.addEventListener("click", closeQuickSync);
+        document.getElementById("quick-sync-close-btn")?.addEventListener("click", closeQuickSync);
+
+        document.getElementById("banner-dismiss-btn")?.addEventListener("click", () => {
+          document.getElementById("pwa-banner")?.classList.add("hidden");
+        });
+
+        document.querySelectorAll(".cat-filter-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeCategory = btn.getAttribute("data-category") || "ALL";
+            renderWorkerHub();
+          });
+        });
+
+        document.getElementById("worker-search-input")?.addEventListener("input", (e) => {
+          searchQuery = e.target.value || "";
+          renderWorkerHub();
+        });
+
+        document.getElementById("load-sample-tasks-btn")?.addEventListener("click", loadSampleTasks);
+
+        document.getElementById("add-proof-btn")?.addEventListener("click", () => openProofFormForTask(""));
+        document.getElementById("close-inline-proof-btn")?.addEventListener("click", () => {
+          document.getElementById("inline-proof-panel")?.classList.add("hidden");
+        });
+
+        document.getElementById("close-proof-modal-btn")?.addEventListener("click", closeProofModal);
+        document.getElementById("cancel-proof-modal-btn")?.addEventListener("click", closeProofModal);
+
+        document.getElementById("inline-proof-task-select")?.addEventListener("change", (e) => {
+          activeProofTaskId = e.target.value;
+          const mSel = document.getElementById("modal-proof-task-select");
+          if (mSel) mSel.value = activeProofTaskId;
+          updateProofTargetPreview(activeProofTaskId);
+        });
+
+        document.getElementById("modal-proof-task-select")?.addEventListener("change", (e) => {
+          activeProofTaskId = e.target.value;
+          const iSel = document.getElementById("inline-proof-task-select");
+          if (iSel) iSel.value = activeProofTaskId;
+          updateProofTargetPreview(activeProofTaskId);
+        });
+
+        document.getElementById("inline-proof-file")?.addEventListener("change", (e) => {
+          setAttachmentPreview(e.target.files?.[0] || null);
+        });
+        document.getElementById("modal-proof-file")?.addEventListener("change", (e) => {
+          setAttachmentPreview(e.target.files?.[0] || null);
+        });
+
+        document.getElementById("inline-proof-form")?.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const taskId = document.getElementById("inline-proof-task-select")?.value || "";
+          const handle = document.getElementById("inline-proof-handle")?.value || "";
+          const link = document.getElementById("inline-proof-link")?.value || "";
+          const notes = document.getElementById("inline-proof-notes")?.value || "";
+          submitProofFromValues(taskId, handle, link, notes);
+        });
+
+        document.getElementById("modal-proof-form")?.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const taskId = document.getElementById("modal-proof-task-select")?.value || "";
+          const handle = document.getElementById("modal-proof-handle")?.value || "";
+          const link = document.getElementById("modal-proof-link")?.value || "";
+          const notes = document.getElementById("modal-proof-notes")?.value || "";
+          submitProofFromValues(taskId, handle, link, notes);
+        });
+
+        document.getElementById("withdraw-form")?.addEventListener("submit", handleWithdrawSubmit);
+
+        document.getElementById("adv-deposit-form")?.addEventListener("submit", handleAdvertiserDepositSubmit);
+        document.getElementById("adv-campaign-form")?.addEventListener("submit", handleCreateCampaignSubmit);
+        document.getElementById("camp-reward-input")?.addEventListener("input", updateCampaignEstimate);
+        document.getElementById("camp-slots-input")?.addEventListener("input", updateCampaignEstimate);
+
+        document.getElementById("admin-create-task-form")?.addEventListener("submit", handleAdminCreateTask);
+        document.getElementById("admin-settings-form")?.addEventListener("submit", handleSaveLiveSettings);
+        document.getElementById("cfg-reset-defaults-btn")?.addEventListener("click", handleResetDefaultSettings);
+
+        // Keep session badge countdown reasonably fresh while open
+        window.setInterval(() => {
+          if (isAdminTabVisible() && activeHub === "admin") {
+            renderAdminHub();
+          }
+        }, 15000);
+      }
+
+      function initApp() {
+        bindEvents();
+        activeHub = isAdminUrlEnabled() ? "admin" : "worker";
+        syncAuthGateUI();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
